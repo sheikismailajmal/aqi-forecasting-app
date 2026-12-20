@@ -1,0 +1,2 @@
+Model,Test_Samples,MAE,RMSE,R2,Category_Accuracy_%,High_Pollution_Recall_%,Caught_Alerts,Missed_Alerts,False_Alerts
+LightGBM (Delta + MAE),2287,15.7,29.67,0.8338,77.7,78.4,196,54,43

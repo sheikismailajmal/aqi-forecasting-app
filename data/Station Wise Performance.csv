@@ -1,0 +1,11 @@
+Station,Days,MAE,RMSE,R2,Category_Acc_%
+corporationground,258,2.72,4.34,0.8662,91.47
+thavakkara,208,5.32,8.38,0.7745,89.9
+btmlayout,242,6.33,10.88,0.8112,83.47
+udyogamandal,122,10.5,17.62,0.7423,89.34
+velacheryresarea,243,11.04,18.52,0.5673,77.37
+polayathode,77,11.33,25.56,0.7357,79.22
+kariavattom,250,13.25,19.96,0.7084,82.0
+worli,247,13.36,21.93,0.5506,74.49
+rabindrabharatiuniversity,327,20.84,32.76,0.7818,69.42
+anandvihar,313,45.7,62.55,0.5561,56.87

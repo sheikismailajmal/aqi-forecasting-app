@@ -3,3 +3,8 @@ __pycache__/
 *.pyc
 .DS_Store
 .env
+
+# Large external raw & intermediate datasets for data_preprocessing (Google Drive)
+data_preprocessing/raw/
+data_preprocessing/processed/Cleaned Hourly Pollutant_Data.csv
+data_preprocessing/**/*.zip

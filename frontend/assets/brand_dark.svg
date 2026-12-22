@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 184 32" width="184" height="32" fill="none">
+  <g transform="translate(2, 5)" stroke="#F1F5F9" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9.6 4.6A2 2 0 1 1 11 8H2.5"/>
+    <path d="M12.6 18.4A2 2 0 1 0 14 15H2.5"/>
+    <path d="M17.2 7.6A2.5 2.5 0 1 1 19 11.5H2.5"/>
+  </g>
+  <text x="34" y="22" fill="#F1F5F9" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="18.5" font-weight="600" letter-spacing="-0.4">AirQuality</text>
+  <text x="128" y="22" fill="#5EEAD4" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="18.5" font-weight="600" letter-spacing="-0.3">IQ</text>
+</svg>

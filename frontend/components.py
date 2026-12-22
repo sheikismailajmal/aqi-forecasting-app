@@ -1,0 +1,1236 @@
+"""Centralized design system, locally bundled fonts, and shared UI components."""
+
+from __future__ import annotations
+
+import base64
+import html
+from typing import Sequence
+
+import streamlit as st
+
+from frontend.config import (
+    CPCB_SCALE,
+    EDUCATIONAL_DISCLAIMER,
+    HERO_IMAGE_PATH,
+    HISTORICAL_DISCLAIMER,
+    INTER_FONT_PATH,
+    MANROPE_FONT_PATH,
+    get_theme_tokens,
+)
+
+
+@st.cache_data(show_spinner=False)
+def _load_base64(path_str: str) -> str:
+    """Read a local binary asset and return its base64 string (cached)."""
+    with open(path_str, "rb") as fh:
+        return base64.b64encode(fh.read()).decode("ascii")
+
+
+def _font_face_css() -> str:
+    """Build offline @font-face declarations for locally bundled Manrope & Inter."""
+    rules: list[str] = []
+    if MANROPE_FONT_PATH.exists():
+        b64 = _load_base64(str(MANROPE_FONT_PATH))
+        rules.append(
+            "@font-face {"
+            " font-family: 'Manrope';"
+            " font-style: normal;"
+            " font-weight: 400 800;"
+            " font-display: swap;"
+            f" src: url('data:font/woff2;base64,{b64}') format('woff2');"
+            "}"
+        )
+    if INTER_FONT_PATH.exists():
+        b64 = _load_base64(str(INTER_FONT_PATH))
+        rules.append(
+            "@font-face {"
+            " font-family: 'Inter';"
+            " font-style: normal;"
+            " font-weight: 400 700;"
+            " font-display: swap;"
+            f" src: url('data:font/woff2;base64,{b64}') format('woff2');"
+            "}"
+        )
+    return "\n".join(rules)
+
+
+def _hero_background_css(scrim: str) -> str:
+    """Return subtle atmospheric backdrop declaration using local JPG + scrim."""
+    if HERO_IMAGE_PATH.exists():
+        b64 = _load_base64(str(HERO_IMAGE_PATH))
+        return (
+            f"background-image: {scrim}, url('data:image/jpeg;base64,{b64}');"
+            " background-size: cover;"
+            " background-position: center 65%;"
+        )
+    return f"background: {scrim};"
+
+
+def inject_global_styles(theme_mode: str = "dark") -> None:
+    """Inject bundled fonts and a cohesive dual-theme CSS system (8px rhythm)."""
+    t = get_theme_tokens(theme_mode)
+    font_css = _font_face_css()
+
+    st.markdown(
+        f"""
+        <style>
+        {font_css}
+
+        :root {{
+            --aq-bg: {t["bg"]};
+            --aq-surface: {t["surface"]};
+            --aq-surface-alt: {t["surface_alt"]};
+            --aq-sidebar: {t["sidebar_bg"]};
+            --aq-text: {t["text"]};
+            --aq-text-2: {t["text_secondary"]};
+            --aq-muted: {t["text_muted"]};
+            --aq-border: {t["border"]};
+            --aq-border-subtle: {t["border_subtle"]};
+            --aq-accent: {t["accent"]};
+            --aq-accent-hover: {t["accent_hover"]};
+            --aq-accent-soft: {t["accent_soft"]};
+            --aq-accent-border: {t["accent_border"]};
+            --aq-accent-on: {t["accent_on"]};
+            --aq-danger-bg: {t["danger_bg"]};
+            --aq-danger-border: {t["danger_border"]};
+            --aq-danger-text: {t["danger_text"]};
+            --aq-warning-bg: {t["warning_bg"]};
+            --aq-warning-border: {t["warning_border"]};
+            --aq-warning-text: {t["warning_text"]};
+            --aq-info-bg: {t["info_bg"]};
+            --aq-info-border: {t["info_border"]};
+            --aq-info-text: {t["info_text"]};
+            --aq-nav-active: {t["nav_active_bg"]};
+            --aq-nav-hover: {t["nav_hover_bg"]};
+            --aq-row-hover: {t["row_hover_bg"]};
+        }}
+
+        /* -----------------------------------------------------------
+           App Canvas & Typography
+           ----------------------------------------------------------- */
+        [data-testid="stAppViewContainer"],
+        .stApp {{
+            background-color: var(--aq-bg) !important;
+            color: var(--aq-text) !important;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+        }}
+        [data-testid="stHeader"] {{
+            background-color: transparent !important;
+        }}
+        .block-container {{
+            padding: 24px 32px 48px 32px !important;
+            max-width: 1160px !important;
+        }}
+
+        html, body, p, li, label, div,
+        span:not([data-testid="stIconMaterial"]):not([class*="material"]) {{
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }}
+        span[data-testid="stIconMaterial"] {{
+            font-family: 'Material Symbols Rounded' !important;
+            font-variation-settings: 'FILL' 0, 'wght' 350, 'GRAD' 0, 'opsz' 20;
+        }}
+        h1, h2, h3, h4 {{
+            font-family: 'Manrope', 'Inter', -apple-system, sans-serif !important;
+            color: var(--aq-text) !important;
+            font-weight: 600 !important;
+            letter-spacing: -0.02em;
+        }}
+        p, li {{
+            color: var(--aq-text-2);
+            font-size: 14px;
+            line-height: 1.6;
+        }}
+        [data-testid="stMarkdownContainer"] strong {{
+            color: var(--aq-text);
+            font-weight: 600;
+        }}
+        [data-testid="stMarkdownContainer"] code {{
+            background-color: var(--aq-surface-alt);
+            border: 1px solid var(--aq-border-subtle);
+            border-radius: 5px;
+            padding: 1px 5px;
+            color: var(--aq-accent);
+            font-size: 12.5px;
+        }}
+        [data-testid="stMarkdownContainer"] a {{
+            color: var(--aq-accent);
+            text-decoration: none;
+        }}
+        [data-testid="stMarkdownContainer"] a:hover {{
+            text-decoration: underline;
+        }}
+        [data-testid="stCaptionContainer"] p {{
+            color: var(--aq-muted) !important;
+            font-size: 12px !important;
+            line-height: 1.5 !important;
+        }}
+        hr {{
+            border-color: var(--aq-border-subtle) !important;
+            margin: 16px 0 !important;
+        }}
+
+        /* -----------------------------------------------------------
+           Native Streamlit Sidebar Navigation (100% left-aligned)
+           Uses st.navigation + st.Page (<a data-testid="stSidebarNavLink">)
+           instead of centered button wrappers.
+           ----------------------------------------------------------- */
+        section[data-testid="stSidebar"] {{
+            background-color: var(--aq-sidebar) !important;
+            border-right: 1px solid var(--aq-border-subtle) !important;
+        }}
+        section[data-testid="stSidebar"] [data-testid="stLogo"] {{
+            max-width: 184px;
+            height: 28px;
+        }}
+        [data-testid="stSidebarNav"] {{
+            padding-top: 8px !important;
+        }}
+        [data-testid="stSidebarNavItems"] {{
+            padding: 4px 12px 8px 12px !important;
+            gap: 2px;
+        }}
+        [data-testid="stSidebarNavLink"] {{
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            justify-content: flex-start !important;
+            gap: 10px !important;
+            min-height: 40px !important;
+            padding: 8px 12px !important;
+            border-radius: 8px !important;
+            text-decoration: none !important;
+            color: var(--aq-text-2) !important;
+            background-color: transparent !important;
+            transition: background-color 120ms ease, color 120ms ease;
+        }}
+        [data-testid="stSidebarNavLink"]:hover {{
+            background-color: var(--aq-nav-hover) !important;
+            color: var(--aq-text) !important;
+        }}
+        [data-testid="stSidebarNavLink"][aria-current="page"] {{
+            background-color: var(--aq-nav-active) !important;
+            color: var(--aq-text) !important;
+        }}
+        [data-testid="stSidebarNavLink"] [data-testid="stIconMaterial"] {{
+            width: 20px !important;
+            min-width: 20px !important;
+            font-size: 18px !important;
+            line-height: 1 !important;
+            text-align: center !important;
+            flex-shrink: 0 !important;
+            color: var(--aq-muted) !important;
+        }}
+        [data-testid="stSidebarNavLink"][aria-current="page"] [data-testid="stIconMaterial"] {{
+            color: var(--aq-accent) !important;
+        }}
+        [data-testid="stSidebarNavLink"] span:not([data-testid="stIconMaterial"]) {{
+            font-family: 'Inter', sans-serif !important;
+            font-size: 14px !important;
+            font-weight: 500 !important;
+            line-height: 1.35 !important;
+            color: inherit !important;
+            white-space: nowrap !important;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-align: left !important;
+        }}
+        [data-testid="stSidebarNavSeparator"] {{
+            border-color: var(--aq-border-subtle) !important;
+            margin: 4px 12px 8px 12px !important;
+        }}
+        section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {{
+            padding: 8px 20px 24px 20px !important;
+        }}
+        section[data-testid="stSidebar"] [data-testid="stCheckbox"] label,
+        section[data-testid="stSidebar"] [data-testid="stToggle"] label {{
+            font-size: 13.5px !important;
+            color: var(--aq-text-2) !important;
+            display: flex;
+            align-items: center;
+        }}
+        section[data-testid="stSidebar"] [data-testid="stToggle"] p {{
+            font-size: 13.5px !important;
+            color: var(--aq-text-2) !important;
+            margin: 0 !important;
+        }}
+        .aq-sidebar-note {{
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            line-height: 1.4;
+            color: var(--aq-muted);
+            padding: 12px 0 0 0;
+            margin: 0;
+        }}
+
+        /* Sidebar collapse control contrast */
+        [data-testid="stSidebarCollapseButton"] button,
+        [data-testid="stExpandSidebarButton"] button {{
+            color: var(--aq-text-2) !important;
+        }}
+
+        /* -----------------------------------------------------------
+           Native Controls — Cohesive Dual-Theme Styling
+           ----------------------------------------------------------- */
+        [data-testid="stWidgetLabel"] p {{
+            font-size: 12.5px !important;
+            font-weight: 500 !important;
+            color: var(--aq-text-2) !important;
+            margin-bottom: 4px !important;
+        }}
+        [data-testid="stSelectbox"] div[data-baseweb="select"] > div,
+        [data-testid="stMultiSelect"] div[data-baseweb="select"] > div {{
+            background-color: var(--aq-surface) !important;
+            border: 1px solid var(--aq-border) !important;
+            border-radius: 10px !important;
+            color: var(--aq-text) !important;
+            min-height: 40px !important;
+        }}
+        [data-testid="stSelectbox"] div[data-baseweb="select"] span,
+        [data-testid="stSelectbox"] div[data-baseweb="select"] input,
+        [data-testid="stMultiSelect"] div[data-baseweb="select"] input {{
+            color: var(--aq-text) !important;
+            font-size: 13.5px !important;
+        }}
+        [data-testid="stSelectbox"] svg,
+        [data-testid="stMultiSelect"] svg {{
+            fill: var(--aq-text-2) !important;
+        }}
+        [data-testid="stMultiSelect"] span[data-baseweb="tag"] {{
+            background-color: var(--aq-accent-soft) !important;
+            border: 1px solid var(--aq-accent-border) !important;
+            color: var(--aq-text) !important;
+        }}
+        [data-testid="stMultiSelect"] span[data-baseweb="tag"] span {{
+            color: var(--aq-text) !important;
+        }}
+        [data-testid="stDateInput"] div[data-baseweb="input"] {{
+            background-color: var(--aq-surface) !important;
+            border: 1px solid var(--aq-border) !important;
+            border-radius: 10px !important;
+            min-height: 40px !important;
+        }}
+        [data-testid="stDateInput"] input {{
+            color: var(--aq-text) !important;
+            font-size: 13.5px !important;
+            font-variant-numeric: tabular-nums !important;
+            background-color: transparent !important;
+        }}
+        [data-testid="stDateInput"] svg {{
+            fill: var(--aq-text-2) !important;
+        }}
+        [data-testid="stCheckbox"] label p,
+        [data-testid="stToggle"] label p {{
+            color: var(--aq-text-2) !important;
+            font-size: 13.5px !important;
+        }}
+
+        /* Segmented controls */
+        [data-testid="stButtonGroup"] button {{
+            background-color: var(--aq-surface) !important;
+            border-color: var(--aq-border) !important;
+            color: var(--aq-text-2) !important;
+            font-size: 13px !important;
+            font-weight: 500 !important;
+        }}
+        [data-testid="stButtonGroup"] button:hover {{
+            background-color: var(--aq-surface-alt) !important;
+            color: var(--aq-text) !important;
+        }}
+        [data-testid="stButtonGroup"] button[aria-checked="true"],
+        [data-testid="stButtonGroup"] button[aria-pressed="true"] {{
+            background-color: var(--aq-accent-soft) !important;
+            border-color: var(--aq-accent-border) !important;
+            color: var(--aq-text) !important;
+            font-weight: 600 !important;
+        }}
+
+        /* Tabs */
+        [data-testid="stTabs"] button[data-baseweb="tab"] {{
+            color: var(--aq-text-2) !important;
+            font-size: 13.5px !important;
+            font-weight: 500 !important;
+            padding: 8px 4px !important;
+        }}
+        [data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] {{
+            color: var(--aq-text) !important;
+            font-weight: 600 !important;
+        }}
+        [data-testid="stTabs"] [data-baseweb="tab-highlight"] {{
+            background-color: var(--aq-accent) !important;
+        }}
+        [data-testid="stTabs"] [data-baseweb="tab-border"] {{
+            background-color: var(--aq-border-subtle) !important;
+        }}
+
+        /* Expanders */
+        [data-testid="stExpander"] details {{
+            background-color: var(--aq-surface) !important;
+            border: 1px solid var(--aq-border-subtle) !important;
+            border-radius: 12px !important;
+        }}
+        [data-testid="stExpander"] summary {{
+            color: var(--aq-text) !important;
+            font-size: 14px !important;
+            font-weight: 500 !important;
+        }}
+        [data-testid="stExpander"] summary p {{
+            color: var(--aq-text) !important;
+            font-weight: 500 !important;
+        }}
+        [data-testid="stExpander"] summary svg {{
+            fill: var(--aq-text-2) !important;
+        }}
+
+        /* Download button */
+        [data-testid="stDownloadButton"] button {{
+            background-color: var(--aq-surface) !important;
+            border: 1px solid var(--aq-border) !important;
+            border-radius: 10px !important;
+            color: var(--aq-text) !important;
+            font-size: 13.5px !important;
+            font-weight: 500 !important;
+        }}
+        [data-testid="stDownloadButton"] button:hover {{
+            border-color: var(--aq-accent-border) !important;
+            background-color: var(--aq-accent-soft) !important;
+        }}
+        [data-testid="stDownloadButton"] button p {{
+            color: inherit !important;
+            margin: 0 !important;
+        }}
+
+        /* Alerts (theme-safe contrast in both Dark & Light) */
+        [data-testid="stAlert"] [data-baseweb="notification"] {{
+            border-radius: 10px !important;
+            font-size: 13.5px !important;
+        }}
+        [data-testid="stAlertContentInfo"] p,
+        [data-testid="stAlertContentWarning"] p,
+        [data-testid="stAlertContentError"] p,
+        [data-testid="stAlertContentSuccess"] p {{
+            color: var(--aq-text) !important;
+            font-size: 13.5px !important;
+        }}
+        [data-testid="stAlert"] div[role="alert"] {{
+            background-color: var(--aq-surface-alt) !important;
+            border: 1px solid var(--aq-border) !important;
+            color: var(--aq-text) !important;
+        }}
+
+        /* Bordered containers */
+        [data-testid="stVerticalBlockBorderWrapper"] {{
+            background-color: var(--aq-surface) !important;
+            border: 1px solid var(--aq-border-subtle) !important;
+            border-radius: 16px !important;
+            box-shadow: none !important;
+        }}
+
+        /* -----------------------------------------------------------
+           Page Headers & Section Titles
+           ----------------------------------------------------------- */
+        .aq-page-header {{
+            margin-bottom: 16px;
+        }}
+        .aq-page-title {{
+            font-family: 'Manrope', sans-serif !important;
+            font-size: 28px;
+            font-weight: 600;
+            color: var(--aq-text);
+            letter-spacing: -0.025em;
+            line-height: 1.2;
+            margin: 0;
+        }}
+        .aq-page-desc {{
+            font-size: 14px;
+            color: var(--aq-text-2);
+            margin: 4px 0 0 0;
+            line-height: 1.5;
+        }}
+        .aq-disclaimer-quiet {{
+            font-size: 12px;
+            color: var(--aq-muted);
+            margin: 6px 0 0 0;
+            line-height: 1.45;
+        }}
+        .aq-section-title {{
+            font-family: 'Manrope', sans-serif !important;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--aq-text);
+            letter-spacing: -0.01em;
+            margin: 0 0 4px 0;
+        }}
+        .aq-section-sub {{
+            font-size: 13px;
+            color: var(--aq-muted);
+            margin: 0 0 12px 0;
+            line-height: 1.5;
+        }}
+
+        /* -----------------------------------------------------------
+           Shared Surface Cards, Stat Cards & Responsive Grids
+           ----------------------------------------------------------- */
+        .aq-card {{
+            background-color: var(--aq-surface);
+            border: 1px solid var(--aq-border-subtle);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 16px;
+        }}
+        .aq-card-header-row {{
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }}
+        .aq-card-title {{
+            font-family: 'Manrope', sans-serif !important;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--aq-text);
+            margin: 0 0 8px 0;
+            letter-spacing: -0.01em;
+        }}
+        .aq-card-body {{
+            font-size: 13.5px;
+            color: var(--aq-text-2);
+            line-height: 1.6;
+            margin: 0;
+        }}
+        .aq-card-list {{
+            padding-left: 18px;
+            margin: 0;
+            font-size: 13.5px;
+            color: var(--aq-text-2);
+            line-height: 1.7;
+        }}
+
+        .aq-stat-card {{
+            background-color: var(--aq-surface);
+            border: 1px solid var(--aq-border-subtle);
+            border-radius: 14px;
+            padding: 16px 18px;
+            margin-bottom: 16px;
+        }}
+        .aq-stat-card-compact {{
+            padding: 14px 16px;
+            margin-bottom: 14px;
+        }}
+        .aq-stat-label {{
+            font-size: 11.5px;
+            font-weight: 500;
+            color: var(--aq-muted);
+            margin: 0 0 6px 0;
+            letter-spacing: 0.02em;
+        }}
+        .aq-stat-value {{
+            font-family: 'Manrope', sans-serif !important;
+            font-size: 28px;
+            font-weight: 600;
+            line-height: 1.1;
+            color: var(--aq-text);
+            margin: 0;
+            font-variant-numeric: tabular-nums;
+        }}
+        .aq-stat-value-sm {{
+            font-size: 24px;
+        }}
+        .aq-stat-sub {{
+            font-size: 11.5px;
+            color: var(--aq-muted);
+            margin: 5px 0 0 0;
+            line-height: 1.35;
+        }}
+
+        .aq-grid-2 {{
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }}
+        .aq-grid-3 {{
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 24px;
+            align-items: end;
+        }}
+
+        /* -----------------------------------------------------------
+           Status Pills, Banners & Category Dots (Dual-Theme Safe)
+           ----------------------------------------------------------- */
+        .aq-cat-dot {{
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            margin-right: 6px;
+            vertical-align: middle;
+            flex-shrink: 0;
+        }}
+        .aq-alert-pill {{
+            display: inline-block;
+            padding: 4px 11px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            background-color: var(--aq-danger-bg);
+            color: var(--aq-danger-text);
+            border: 1px solid var(--aq-danger-border);
+            white-space: nowrap;
+        }}
+        .aq-alert-pill-neutral {{
+            display: inline-block;
+            padding: 4px 11px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 500;
+            background-color: var(--aq-surface-alt);
+            color: var(--aq-text-2);
+            border: 1px solid var(--aq-border-subtle);
+            white-space: nowrap;
+        }}
+        .aq-status-banner {{
+            background-color: var(--aq-surface-alt);
+            border: 1px solid var(--aq-border-subtle);
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 18px;
+        }}
+        .aq-status-banner-danger {{
+            background-color: var(--aq-danger-bg);
+            border: 1px solid var(--aq-danger-border);
+            border-left: 3px solid #DC2626;
+        }}
+        .aq-status-banner-title {{
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--aq-text);
+            margin: 0 0 3px 0;
+        }}
+        .aq-status-banner-danger .aq-status-banner-title {{
+            color: var(--aq-danger-text);
+        }}
+        .aq-status-banner-body {{
+            font-size: 12.5px;
+            color: var(--aq-text-2);
+            margin: 0;
+            line-height: 1.5;
+            font-variant-numeric: tabular-nums;
+        }}
+
+        /* -----------------------------------------------------------
+           Themed HTML Tables (100% Light & Dark mode parity)
+           ----------------------------------------------------------- */
+        .aq-table-wrap {{
+            background-color: var(--aq-surface);
+            border: 1px solid var(--aq-border-subtle);
+            border-radius: 14px;
+            padding: 4px 16px 12px 16px;
+            margin-bottom: 16px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }}
+        .aq-table {{
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 480px;
+        }}
+        .aq-table thead tr {{
+            border-bottom: 1px solid var(--aq-border);
+        }}
+        .aq-table th {{
+            padding: 10px 10px 8px 10px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--aq-muted);
+            text-align: left;
+            white-space: nowrap;
+        }}
+        .aq-table tbody tr {{
+            border-bottom: 1px solid var(--aq-border-subtle);
+            transition: background-color 100ms ease;
+        }}
+        .aq-table tbody tr:last-child {{
+            border-bottom: none;
+        }}
+        .aq-table tbody tr:hover {{
+            background-color: var(--aq-row-hover);
+        }}
+        .aq-table td {{
+            padding: 10px;
+            font-size: 13px;
+            color: var(--aq-text-2);
+            line-height: 1.45;
+            vertical-align: top;
+            font-variant-numeric: tabular-nums;
+        }}
+        .aq-table td.aq-cell-strong {{
+            color: var(--aq-text);
+            font-weight: 500;
+        }}
+        .aq-table th.aq-num,
+        .aq-table td.aq-num {{
+            text-align: right;
+            white-space: nowrap;
+        }}
+
+        /* -----------------------------------------------------------
+           Dominant Atmospheric Hero (Overview Page)
+           ----------------------------------------------------------- */
+        .aq-hero {{
+            {_hero_background_css(t["hero_scrim"])}
+            border-radius: 20px;
+            padding: 36px 40px 28px 40px;
+            margin: 20px 0 32px 0;
+            color: {t["hero_text"]};
+        }}
+        .aq-hero-top {{
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 36px;
+        }}
+        .aq-hero-loc {{
+            font-family: 'Manrope', sans-serif !important;
+            font-size: 20px;
+            font-weight: 500;
+            color: {t["hero_text"]};
+            letter-spacing: -0.015em;
+            margin: 0;
+        }}
+        .aq-hero-meta {{
+            font-size: 12px;
+            color: {t["hero_sub"]};
+            opacity: 0.90;
+            margin: 0;
+            font-variant-numeric: tabular-nums;
+        }}
+        .aq-hero-figures {{
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            gap: 64px;
+            margin-bottom: 36px;
+        }}
+        .aq-hero-label {{
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: {t["hero_sub"]};
+            opacity: 0.88;
+            margin: 0 0 8px 0;
+        }}
+        .aq-hero-number {{
+            font-family: 'Manrope', sans-serif !important;
+            font-size: 76px;
+            font-weight: 600;
+            line-height: 0.92;
+            letter-spacing: -0.035em;
+            font-variant-numeric: tabular-nums;
+            color: {t["hero_text"]};
+            margin: 0;
+        }}
+        .aq-hero-number-sm {{
+            font-family: 'Manrope', sans-serif !important;
+            font-size: 56px;
+            font-weight: 500;
+            line-height: 1.0;
+            letter-spacing: -0.03em;
+            font-variant-numeric: tabular-nums;
+            color: {t["hero_text"]};
+            opacity: 0.94;
+            margin: 0;
+        }}
+        .aq-hero-caption {{
+            font-size: 13px;
+            color: {t["hero_muted"]};
+            margin: 8px 0 0 0;
+            font-variant-numeric: tabular-nums;
+        }}
+
+        /* Whisper-slim CPCB hairline scale inside Hero */
+        .aq-cpcb-grid {{
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 8px;
+        }}
+        .aq-cpcb-seg {{
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }}
+        .aq-cpcb-bar {{
+            height: 4px;
+            border-radius: 999px;
+        }}
+        .aq-cpcb-text {{
+            display: flex;
+            justify-content: space-between;
+            gap: 4px;
+            font-size: 11px;
+            color: {t["hero_sub"]};
+            font-variant-numeric: tabular-nums;
+        }}
+
+        /* Proportional CPCB scale ticks (Forecast Page) */
+        .aq-cpcb-ticks {{
+            position: relative;
+            width: 100%;
+            margin-top: 8px;
+            height: 16px;
+        }}
+        .aq-cpcb-tick {{
+            position: absolute;
+            transform: translateX(-50%);
+            font-size: 11px;
+            color: var(--aq-muted);
+            font-variant-numeric: tabular-nums;
+        }}
+
+        /* Health outlook panel (Overview Page) */
+        .aq-health-panel {{
+            border-top: 1px solid var(--aq-border-subtle);
+        }}
+        .aq-health-row {{
+            padding: 16px 0;
+            border-bottom: 1px solid var(--aq-border-subtle);
+        }}
+        .aq-health-label {{
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--aq-text);
+            margin: 0 0 6px 0;
+        }}
+
+        /* Editorial & Architecture Diagram (About Page) */
+        .aq-arch-kicker {{
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--aq-muted);
+            margin: 0 0 10px 0;
+        }}
+        .aq-arch-row {{
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }}
+        .aq-arch-box {{
+            flex: 1 1 120px;
+            min-width: 115px;
+            background-color: var(--aq-surface-alt);
+            border: 1px solid var(--aq-border);
+            border-radius: 10px;
+            padding: 10px 12px;
+            text-align: center;
+        }}
+        .aq-arch-box-accent {{
+            background-color: var(--aq-accent-soft);
+            border-color: var(--aq-accent-border);
+        }}
+        .aq-arch-title {{
+            font-family: 'Manrope', sans-serif !important;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--aq-text);
+            margin: 0;
+        }}
+        .aq-arch-sub {{
+            font-size: 11px;
+            color: var(--aq-muted);
+            margin: 3px 0 0 0;
+            line-height: 1.3;
+        }}
+        .aq-arch-arrow {{
+            color: var(--aq-muted);
+            font-size: 15px;
+            flex-shrink: 0;
+        }}
+        .aq-method-item {{
+            padding: 10px 0;
+            border-bottom: 1px solid var(--aq-border-subtle);
+        }}
+        .aq-team-row {{
+            padding: 12px 0;
+            border-bottom: 1px solid var(--aq-border-subtle);
+        }}
+        .aq-team-row:last-child {{
+            border-bottom: none;
+        }}
+
+        /* Whisper-quiet footer */
+        .aq-footer {{
+            border-top: 1px solid var(--aq-border-subtle);
+            margin-top: 48px;
+            padding-top: 16px;
+            font-size: 12px;
+            color: var(--aq-muted);
+            line-height: 1.5;
+        }}
+
+        /* -----------------------------------------------------------
+           Responsive Breakpoints (1024px, 768px, 390px)
+           ----------------------------------------------------------- */
+        @media (max-width: 1024px) {{
+            .block-container {{
+                padding: 20px 24px 40px 24px !important;
+            }}
+            .aq-hero {{
+                padding: 30px 32px 24px 32px;
+            }}
+            .aq-hero-figures {{
+                gap: 40px;
+            }}
+        }}
+        @media (max-width: 768px) {{
+            .block-container {{
+                padding: 16px 18px 36px 18px !important;
+            }}
+            .aq-page-title {{
+                font-size: 24px;
+            }}
+            .aq-hero {{
+                padding: 24px 22px 20px 22px;
+                margin: 16px 0 24px 0;
+            }}
+            .aq-hero-top {{
+                margin-bottom: 24px;
+            }}
+            .aq-hero-figures {{
+                gap: 28px;
+                margin-bottom: 24px;
+            }}
+            .aq-hero-number {{
+                font-size: 60px;
+            }}
+            .aq-hero-number-sm {{
+                font-size: 44px;
+            }}
+            .aq-cpcb-grid {{
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }}
+            .aq-grid-3 {{
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }}
+            .aq-card {{
+                padding: 20px;
+            }}
+        }}
+        @media (max-width: 600px) {{
+            .aq-grid-2 {{
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }}
+            .aq-cpcb-grid {{
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }}
+            .aq-cpcb-text span:first-child {{
+                display: none;
+            }}
+            .aq-cpcb-tick-minor {{
+                display: none;
+            }}
+            .aq-arch-row {{
+                flex-direction: column;
+                align-items: stretch;
+            }}
+            .aq-arch-arrow {{
+                text-align: center;
+                transform: rotate(90deg);
+                line-height: 1;
+            }}
+            .aq-hero-number {{
+                font-size: 52px;
+            }}
+            .aq-hero-number-sm {{
+                font-size: 38px;
+            }}
+        }}
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def render_historical_mode_note() -> None:
+    """Render a small muted text indicator for historical dataset mode."""
+    st.markdown(
+        '<p class="aq-sidebar-note">Historical dataset &middot; Not live</p>',
+        unsafe_allow_html=True,
+    )
+
+
+def _strip_html_indent(markup: str) -> str:
+    """Remove leading indentation and blank lines so Markdown never treats HTML as a code block."""
+    return "\n".join(line.lstrip() for line in markup.splitlines() if line.strip())
+
+
+def render_page_header(
+    title: str,
+    description: str = "",
+    show_disclaimer: bool = True,
+) -> None:
+    """Render a quiet, minimal page header with restrained hierarchy."""
+    desc_html = (
+        f'<p class="aq-page-desc">{html.escape(description)}</p>'
+        if description
+        else ""
+    )
+    disc_html = (
+        f'<p class="aq-disclaimer-quiet">{html.escape(HISTORICAL_DISCLAIMER)}</p>'
+        if show_disclaimer
+        else ""
+    )
+    st.markdown(
+        _strip_html_indent(
+            f"""
+<div class="aq-page-header">
+<h1 class="aq-page-title">{html.escape(title)}</h1>
+{desc_html}
+{disc_html}
+</div>
+"""
+        ),
+        unsafe_allow_html=True,
+    )
+
+
+def render_stat_card(
+    label: str,
+    value: str,
+    sub: str = "",
+    compact: bool = False,
+) -> None:
+    """Render a standardized theme-adaptive metric/statistic card."""
+    card_cls = "aq-stat-card aq-stat-card-compact" if compact else "aq-stat-card"
+    val_cls = "aq-stat-value aq-stat-value-sm" if compact else "aq-stat-value"
+    sub_html = f'<p class="aq-stat-sub">{html.escape(sub)}</p>' if sub else ""
+    st.markdown(
+        _strip_html_indent(
+            f"""
+            <div class="{card_cls}">
+                <p class="aq-stat-label">{html.escape(label)}</p>
+                <p class="{val_cls}">{html.escape(value)}</p>
+                {sub_html}
+            </div>
+            """
+        ),
+        unsafe_allow_html=True,
+    )
+
+
+def render_themed_table(
+    headers: Sequence[str],
+    rows: Sequence[Sequence[str]],
+    align: Sequence[str] | None = None,
+    strong_col: int = 0,
+    wrap_title: str | None = None,
+    wrap_sub: str | None = None,
+) -> None:
+    """Render a clean HTML table with full Light/Dark theme parity (escapes all cells)."""
+    col_align = align or ["left"] * len(headers)
+    th_html = "".join(
+        f'<th class="{"aq-num" if col_align[i] == "right" else ""}">{html.escape(str(h))}</th>'
+        for i, h in enumerate(headers)
+    )
+    body_rows = []
+    for row in rows:
+        tds = []
+        for i, cell in enumerate(row):
+            classes = []
+            if i == strong_col:
+                classes.append("aq-cell-strong")
+            if col_align[i] == "right":
+                classes.append("aq-num")
+            cls_attr = f' class="{" ".join(classes)}"' if classes else ""
+            tds.append(f"<td{cls_attr}>{html.escape(str(cell))}</td>")
+        body_rows.append(f"<tr>{''.join(tds)}</tr>")
+
+    header_html = ""
+    if wrap_title:
+        sub_html = (
+            f'<p class="aq-section-sub" style="margin:0;">{html.escape(wrap_sub)}</p>'
+            if wrap_sub
+            else ""
+        )
+        header_html = (
+            f'<div class="aq-card-header-row" style="padding:12px 4px 8px 4px;margin-bottom:0;">'
+            f'<p class="aq-card-title" style="margin:0;">{html.escape(wrap_title)}</p>'
+            f"{sub_html}</div>"
+        )
+
+    st.markdown(
+        _strip_html_indent(
+            f"""
+            <div class="aq-table-wrap">
+                {header_html}
+                <table class="aq-table">
+                    <thead><tr>{th_html}</tr></thead>
+                    <tbody>{''.join(body_rows)}</tbody>
+                </table>
+            </div>
+            """
+        ),
+        unsafe_allow_html=True,
+    )
+
+
+def render_hero_section(snapshot: dict) -> None:
+    """Render the atmospheric hero section bound to real backend snapshot data."""
+    latest_aqi = float(snapshot["latest_aqi"])
+    predicted_aqi = float(snapshot["predicted_aqi"])
+    delta = float(snapshot["predicted_delta"])
+    delta_sign = "+" if delta > 0 else ""
+    rec_cat = str(snapshot["recorded_category"])
+    rec_color = str(snapshot["recorded_color"])
+    pred_cat = str(snapshot["predicted_category"])
+    pred_color = str(snapshot["predicted_color"])
+    alert_active = bool(snapshot["high_pollution_alert"])
+
+    alert_html = (
+        '<span style="color:#FCA5A5;font-weight:600;"> &middot; High-pollution alert</span>'
+        if alert_active
+        else ""
+    )
+
+    norm_pred = pred_cat.lower().replace("moderately polluted", "moderate")
+    scale_segs = "".join(
+        f"""
+        <div class="aq-cpcb-seg">
+            <div class="aq-cpcb-bar" style="background-color:{color};opacity:{'1' if label.lower() == norm_pred else '0.35'};height:{'6px' if label.lower() == norm_pred else '4px'};"></div>
+            <div class="aq-cpcb-text" style="opacity:{'1' if label.lower() == norm_pred else '0.72'};font-weight:{'600' if label.lower() == norm_pred else '400'};">
+                <span>{html.escape(label)}</span>
+                <span>{html.escape(rng)}</span>
+            </div>
+        </div>
+        """
+        for label, rng, color in CPCB_SCALE
+    )
+    st.markdown(
+        _strip_html_indent(
+            f"""
+            <div class="aq-hero">
+                <div class="aq-hero-top">
+                    <p class="aq-hero-loc">{html.escape(str(snapshot["station_name"]))}, {html.escape(str(snapshot["city"]))}</p>
+                    <p class="aq-hero-meta">Recorded {html.escape(str(snapshot["latest_date"]))} &middot; Forecast {html.escape(str(snapshot["forecast_date"]))}</p>
+                </div>
+                <div class="aq-hero-figures">
+                    <div>
+                        <p class="aq-hero-label">Recorded AQI</p>
+                        <p class="aq-hero-number">{latest_aqi:.1f}</p>
+                        <p class="aq-hero-caption">
+                            <span class="aq-cat-dot" style="background:{rec_color};"></span>
+                            {html.escape(rec_cat)}
+                        </p>
+                    </div>
+                    <div>
+                        <p class="aq-hero-label">Next-day forecast</p>
+                        <p class="aq-hero-number-sm">{predicted_aqi:.1f}</p>
+                        <p class="aq-hero-caption">
+                            <span class="aq-cat-dot" style="background:{pred_color};"></span>
+                            {html.escape(pred_cat)} &middot; {delta_sign}{delta:.1f} vs recorded{alert_html}
+                        </p>
+                    </div>
+                </div>
+                <div class="aq-cpcb-grid">{scale_segs}</div>
+            </div>
+            """
+        ),
+        unsafe_allow_html=True,
+    )
+
+
+def render_health_outlook(snapshot: dict, newest_dataset_date: str) -> None:
+    """Render real CPCB health outlook & alert state bound to the forecast."""
+    alert_active = bool(snapshot["high_pollution_alert"])
+    pred_color = str(snapshot["predicted_color"])
+    pred_cat = str(snapshot["predicted_category"])
+    latest_date = str(snapshot["latest_date"])
+
+    alert_text = (
+        f"High-pollution alert active (predicted {snapshot['predicted_aqi']:.1f} &gt; 200)"
+        if alert_active
+        else f"No high-pollution alert (predicted {snapshot['predicted_aqi']:.1f} &le; 200)"
+    )
+    stale_note = (
+        f'<p class="aq-disclaimer-quiet" style="margin-top:12px;">'
+        f"Note: Latest record for this station is {html.escape(latest_date)} "
+        f"(earlier than newest station date {html.escape(newest_dataset_date)}).</p>"
+        if latest_date < newest_dataset_date
+        else ""
+    )
+
+    st.markdown(
+        _strip_html_indent(
+            f"""
+            <div>
+                <p class="aq-section-title">Health outlook</p>
+                <p class="aq-section-sub">
+                    <span class="aq-cat-dot" style="background:{pred_color};"></span>
+                    {html.escape(pred_cat)} &middot; {alert_text}
+                </p>
+                <div class="aq-health-panel">
+                    <div class="aq-health-row">
+                        <p class="aq-health-label">Health impact</p>
+                        <p class="aq-card-body">{html.escape(str(snapshot["predicted_health_impact"]))}</p>
+                    </div>
+                    <div class="aq-health-row">
+                        <p class="aq-health-label">CPCB advisory</p>
+                        <p class="aq-card-body">{html.escape(str(snapshot["predicted_advisory"]))}</p>
+                    </div>
+                    <div class="aq-health-row">
+                        <p class="aq-health-label">Forecast window</p>
+                        <p class="aq-card-body" style="font-variant-numeric:tabular-nums;">
+                            Based on {html.escape(latest_date)} &rarr; Forecast for {html.escape(str(snapshot["forecast_date"]))}
+                        </p>
+                    </div>
+                </div>
+                {stale_note}
+            </div>
+            """
+        ),
+        unsafe_allow_html=True,
+    )
+
+
+def render_map_legend_caption(attribution: str) -> None:
+    """Render a subtle single-line CPCB legend and honest geospatial attribution."""
+    dots = "".join(
+        f'<span style="display:inline-flex;align-items:center;gap:4px;white-space:nowrap;">'
+        f'<span class="aq-cat-dot" style="width:7px;height:7px;margin-right:0;background:{color};"></span>'
+        f"{html.escape(label)}</span>"
+        for label, _, color in CPCB_SCALE
+    )
+    st.markdown(
+        _strip_html_indent(
+            f"""
+            <div style="display:flex;flex-wrap:wrap;gap:12px;font-size:11px;color:var(--aq-muted);margin-top:8px;">
+                {dots}
+            </div>
+            <p class="aq-disclaimer-quiet" style="font-size:11px;margin-top:6px;">
+                Discrete monitoring stations only (not city-wide coverage or live monitoring).
+                Latest available dates vary by station. {html.escape(attribution)}.
+            </p>
+            """
+        ),
+        unsafe_allow_html=True,
+    )
+
+
+def render_footer() -> None:
+    """Render a whisper-quiet informational footer."""
+    st.markdown(
+        f'<div class="aq-footer">{html.escape(HISTORICAL_DISCLAIMER)} &middot; '
+        f"{html.escape(EDUCATIONAL_DISCLAIMER)}</div>",
+        unsafe_allow_html=True,
+    )

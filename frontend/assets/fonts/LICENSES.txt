@@ -1,0 +1,14 @@
+Bundled Web Fonts (SIL Open Font License 1.1)
+---------------------------------------------
+- manrope-latin.woff2 : Manrope (variable weight 400-800) by Mikhail Sharanda
+  License: SIL Open Font License 1.1 (https://openfontlicense.org)
+  Source: Google Fonts (https://fonts.google.com/specimen/Manrope)
+
+- inter-latin.woff2   : Inter (variable weight 400-700) by Rasmus Andersson
+  License: SIL Open Font License 1.1 (https://openfontlicense.org)
+  Source: Google Fonts (https://fonts.google.com/specimen/Inter)
+
+Atmospheric Backdrop
+--------------------
+- ../hero_atmosphere.jpg : Project-generated minimal atmospheric twilight landscape
+  (no external URLs or third-party watermarks).

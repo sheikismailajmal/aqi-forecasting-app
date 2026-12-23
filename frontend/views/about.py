@@ -44,7 +44,7 @@ def _render_architecture_diagram() -> None:
     online_row = arrow.join([
         box("Saved Model & Data", "Cached at startup"),
         box("predictor.py", "Delta + MAE inference"),
-        box("Streamlit App", "AirQuality IQ UI", accent=True),
+        box("Streamlit App", "STRATA UI", accent=True),
         box("Outputs", "Forecast & advisories"),
     ])
 
@@ -103,7 +103,7 @@ def render(theme_mode: str = "dark") -> None:
 
     # 1. Editorial project introduction
     render_page_header(
-        title="About AirQuality IQ",
+        title="About STRATA",
         description="Air Quality Forecasting and Health Alerts.",
     )
     st.markdown(
@@ -111,7 +111,7 @@ def render(theme_mode: str = "dark") -> None:
             f"""
             <div class="aq-card" style="padding:24px 28px;margin-bottom:20px;">
                 <p class="aq-card-body" style="font-size:15px;color:var(--aq-text);line-height:1.65;margin:0 0 12px 0;">
-                    <strong>AirQuality IQ</strong> brings together historical Central Pollution Control Board
+                    <strong>STRATA</strong> (<em>Air quality observatory</em>) brings together historical Central Pollution Control Board
                     (CPCB) air quality analysis, next-day AQI forecasting, and category-based health
                     advisories in a single, calm analytical workspace.
                 </p>

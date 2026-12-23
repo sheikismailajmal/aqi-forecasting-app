@@ -1,4 +1,4 @@
-"""Main Streamlit entry point for AirQuality IQ using native st.navigation."""
+"""Main Streamlit entry point for STRATA using native st.navigation."""
 
 from __future__ import annotations
 

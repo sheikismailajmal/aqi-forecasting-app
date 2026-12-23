@@ -87,12 +87,7 @@ def render(theme_mode: str = "dark") -> None:
         title="Pollutants",
         description="Explore historical concentrations, averaging windows, and pollutant–AQI relationships.",
     )
-    src_detail = (
-        f"Source: {source_name} (full integrated historical archive — 14 stations, broader coverage than ML_Ready_Dataset.csv). Lead (Pb) is not measured in this dataset."
-        if is_full
-        else f"Source: {source_name} (model-ready subset only — excludes observations missing next-day targets). Lead (Pb) is not measured in this dataset."
-    )
-    st.caption(src_detail)
+    st.caption("Lead (Pb) is not measured in this dataset.")
 
     # Shared station synchronization (keeps Overview/Forecast on modeled stations)
     shared = st.session_state.get("selected_station", station_ids[0])

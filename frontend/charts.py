@@ -30,7 +30,7 @@ def apply_base_chart_layout(
         height=height,
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        font={"color": t["text_secondary"], "family": "Inter, sans-serif", "size": 12},
+        font={"color": t["text_secondary"], "family": "IBM Plex Sans, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif", "size": 12},
         margin={"l": 48, "r": 20, "t": 44 if title else 24, "b": 42},
         hovermode="x unified",
         hoverlabel={
@@ -38,7 +38,7 @@ def apply_base_chart_layout(
             "bordercolor": t["chart_tooltip_border"],
             "font": {
                 "color": t["chart_tooltip_text"],
-                "family": "Inter, sans-serif",
+                "family": "IBM Plex Sans, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif",
                 "size": 12,
             },
         },
@@ -48,22 +48,22 @@ def apply_base_chart_layout(
             "y": 1.02,
             "x": 0.0,
             "bgcolor": "rgba(0,0,0,0)",
-            "font": {"color": t["text_secondary"], "size": 12, "family": "Inter, sans-serif"},
+            "font": {"color": t["text_secondary"], "size": 12, "family": "IBM Plex Sans, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"},
         },
     )
     fig.update_xaxes(
         showgrid=False,
         linecolor=t["border"],
-        tickfont={"color": t["text_secondary"], "family": "Inter, sans-serif", "size": 11.5},
-        title_font={"color": t["text_muted"], "family": "Inter, sans-serif", "size": 11.5},
+        tickfont={"color": t["text_secondary"], "family": "IBM Plex Sans, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif", "size": 11.5},
+        title_font={"color": t["text_muted"], "family": "IBM Plex Sans, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif", "size": 11.5},
         zeroline=False,
     )
     fig.update_yaxes(
         showgrid=True,
         gridcolor=t["chart_grid"],
         linecolor="rgba(0,0,0,0)",
-        tickfont={"color": t["text_secondary"], "family": "Inter, sans-serif", "size": 11.5},
-        title_font={"color": t["text_muted"], "family": "Inter, sans-serif", "size": 11.5},
+        tickfont={"color": t["text_secondary"], "family": "IBM Plex Sans, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif", "size": 11.5},
+        title_font={"color": t["text_muted"], "family": "IBM Plex Sans, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif", "size": 11.5},
         zeroline=False,
     )
     return fig
@@ -103,7 +103,7 @@ def build_forecast_context_figure(
         opacity=0.65,
         annotation_text="Alert threshold (200)",
         annotation_position="top left",
-        annotation_font={"size": 10.5, "color": t["text_muted"], "family": "Inter, sans-serif"},
+        annotation_font={"size": 10.5, "color": t["text_muted"], "family": "IBM Plex Sans, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"},
     )
 
     # Solid line for recorded historical AQI (missing dates stay blank gaps!)
@@ -524,12 +524,12 @@ def build_correlation_heatmap(
             colorscale=colorscale,
             text=text_vals,
             texttemplate="%{text}",
-            textfont={"size": 11, "family": "Inter, sans-serif"},
+            textfont={"size": 11, "family": "IBM Plex Sans, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"},
             customdata=hover_vals,
             hovertemplate="%{customdata}<extra></extra>",
             colorbar={
-                "title": {"text": "r", "font": {"color": t["text_secondary"], "family": "Inter, sans-serif"}},
-                "tickfont": {"color": t["text_secondary"], "family": "Inter, sans-serif", "size": 11},
+                "title": {"text": "r", "font": {"color": t["text_secondary"], "family": "IBM Plex Sans, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"}},
+                "tickfont": {"color": t["text_secondary"], "family": "IBM Plex Sans, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif", "size": 11},
                 "outlinecolor": t["border"],
                 "outlinewidth": 1,
             },

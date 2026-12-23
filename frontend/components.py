@@ -13,8 +13,11 @@ from frontend.config import (
     EDUCATIONAL_DISCLAIMER,
     HERO_IMAGE_PATH,
     HISTORICAL_DISCLAIMER,
-    INTER_FONT_PATH,
-    MANROPE_FONT_PATH,
+    IBM_PLEX_MONO_400_PATH,
+    IBM_PLEX_MONO_500_PATH,
+    IBM_PLEX_SANS_400_PATH,
+    IBM_PLEX_SANS_500_PATH,
+    IBM_PLEX_SANS_600_PATH,
     get_theme_tokens,
 )
 
@@ -27,30 +30,27 @@ def _load_base64(path_str: str) -> str:
 
 
 def _font_face_css() -> str:
-    """Build offline @font-face declarations for locally bundled Manrope & Inter."""
+    """Build offline @font-face declarations for locally bundled IBM Plex Sans & Mono."""
     rules: list[str] = []
-    if MANROPE_FONT_PATH.exists():
-        b64 = _load_base64(str(MANROPE_FONT_PATH))
-        rules.append(
-            "@font-face {"
-            " font-family: 'Manrope';"
-            " font-style: normal;"
-            " font-weight: 400 800;"
-            " font-display: swap;"
-            f" src: url('data:font/woff2;base64,{b64}') format('woff2');"
-            "}"
-        )
-    if INTER_FONT_PATH.exists():
-        b64 = _load_base64(str(INTER_FONT_PATH))
-        rules.append(
-            "@font-face {"
-            " font-family: 'Inter';"
-            " font-style: normal;"
-            " font-weight: 400 700;"
-            " font-display: swap;"
-            f" src: url('data:font/woff2;base64,{b64}') format('woff2');"
-            "}"
-        )
+    font_specs = [
+        ("IBM Plex Sans", 400, IBM_PLEX_SANS_400_PATH),
+        ("IBM Plex Sans", 500, IBM_PLEX_SANS_500_PATH),
+        ("IBM Plex Sans", 600, IBM_PLEX_SANS_600_PATH),
+        ("IBM Plex Mono", 400, IBM_PLEX_MONO_400_PATH),
+        ("IBM Plex Mono", 500, IBM_PLEX_MONO_500_PATH),
+    ]
+    for family, weight, path in font_specs:
+        if path.exists():
+            b64 = _load_base64(str(path))
+            rules.append(
+                "@font-face {"
+                f" font-family: '{family}';"
+                " font-style: normal;"
+                f" font-weight: {weight};"
+                " font-display: swap;"
+                f" src: url('data:font/woff2;base64,{b64}') format('woff2');"
+                "}"
+            )
     return "\n".join(rules)
 
 
@@ -112,7 +112,7 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
         .stApp {{
             background-color: var(--aq-bg) !important;
             color: var(--aq-text) !important;
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+            font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
         }}
         [data-testid="stHeader"] {{
             background-color: transparent !important;
@@ -124,14 +124,14 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
 
         html, body, p, li, label, div,
         span:not([data-testid="stIconMaterial"]):not([class*="material"]) {{
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
         }}
         span[data-testid="stIconMaterial"] {{
             font-family: 'Material Symbols Rounded' !important;
             font-variation-settings: 'FILL' 0, 'wght' 350, 'GRAD' 0, 'opsz' 20;
         }}
         h1, h2, h3, h4 {{
-            font-family: 'Manrope', 'Inter', -apple-system, sans-serif !important;
+            font-family: 'IBM Plex Sans', -apple-system, sans-serif !important;
             color: var(--aq-text) !important;
             font-weight: 600 !important;
             letter-spacing: -0.02em;
@@ -225,7 +225,7 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
             color: var(--aq-accent) !important;
         }}
         [data-testid="stSidebarNavLink"] span:not([data-testid="stIconMaterial"]) {{
-            font-family: 'Inter', sans-serif !important;
+            font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
             font-size: 14px !important;
             font-weight: 500 !important;
             line-height: 1.35 !important;
@@ -255,7 +255,7 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
             margin: 0 !important;
         }}
         .aq-sidebar-note {{
-            font-family: 'Inter', sans-serif;
+            font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
             font-size: 12px;
             line-height: 1.4;
             color: var(--aq-muted);
@@ -433,7 +433,7 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
             margin-bottom: 16px;
         }}
         .aq-page-title {{
-            font-family: 'Manrope', sans-serif !important;
+            font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
             font-size: 28px;
             font-weight: 600;
             color: var(--aq-text);
@@ -454,7 +454,7 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
             line-height: 1.45;
         }}
         .aq-section-title {{
-            font-family: 'Manrope', sans-serif !important;
+            font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
             font-size: 16px;
             font-weight: 600;
             color: var(--aq-text);
@@ -487,7 +487,7 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
             margin-bottom: 20px;
         }}
         .aq-card-title {{
-            font-family: 'Manrope', sans-serif !important;
+            font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
             font-size: 16px;
             font-weight: 600;
             color: var(--aq-text);
@@ -527,7 +527,7 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
             letter-spacing: 0.02em;
         }}
         .aq-stat-value {{
-            font-family: 'Manrope', sans-serif !important;
+            font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
             font-size: 28px;
             font-weight: 600;
             line-height: 1.1;
@@ -674,6 +674,9 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
         }}
         .aq-table th.aq-num,
         .aq-table td.aq-num {{
+            font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+            font-size: 13.5px;
+            font-variant-numeric: tabular-nums;
             text-align: right;
             white-space: nowrap;
         }}
@@ -697,7 +700,7 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
             margin-bottom: 36px;
         }}
         .aq-hero-loc {{
-            font-family: 'Manrope', sans-serif !important;
+            font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
             font-size: 20px;
             font-weight: 500;
             color: {t["hero_text"]};
@@ -728,21 +731,21 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
             margin: 0 0 8px 0;
         }}
         .aq-hero-number {{
-            font-family: 'Manrope', sans-serif !important;
-            font-size: 76px;
-            font-weight: 600;
-            line-height: 0.92;
-            letter-spacing: -0.035em;
+            font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+            font-size: 72px;
+            font-weight: 500;
+            line-height: 0.94;
+            letter-spacing: -0.03em;
             font-variant-numeric: tabular-nums;
             color: {t["hero_text"]};
             margin: 0;
         }}
         .aq-hero-number-sm {{
-            font-family: 'Manrope', sans-serif !important;
-            font-size: 56px;
+            font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+            font-size: 52px;
             font-weight: 500;
             line-height: 1.0;
-            letter-spacing: -0.03em;
+            letter-spacing: -0.025em;
             font-variant-numeric: tabular-nums;
             color: {t["hero_text"]};
             opacity: 0.94;
@@ -838,7 +841,7 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
             border-color: var(--aq-accent-border);
         }}
         .aq-arch-title {{
-            font-family: 'Manrope', sans-serif !important;
+            font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
             font-size: 12.5px;
             font-weight: 600;
             color: var(--aq-text);

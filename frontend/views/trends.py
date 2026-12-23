@@ -66,16 +66,10 @@ def render(theme_mode: str = "dark") -> None:
         for _, r in meta.iterrows()
     }
 
-    source_note = (
-        f"Source: {source_name} (full cleaned historical archive — includes observations excluded from model training)."
-        if is_full_archive
-        else f"Source: {source_name} (model-ready subset only — excludes observations missing next-day targets)."
-    )
     render_page_header(
         title="Historical Trends",
         description="Explore recorded daily CPCB AQI patterns, seasonal profiles, and station coverage.",
     )
-    st.caption(source_note)
 
     # Sync canonical station key safely (preserve Overview/Forecast selection if modeled)
     default_sid = st.session_state.get("selected_station", station_ids[0])

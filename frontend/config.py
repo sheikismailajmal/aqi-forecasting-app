@@ -12,8 +12,11 @@ FRONTEND_DIR = Path(__file__).resolve().parent
 ASSETS_DIR = FRONTEND_DIR / "assets"
 FONTS_DIR = ASSETS_DIR / "fonts"
 HERO_IMAGE_PATH = ASSETS_DIR / "hero_atmosphere.jpg"
-MANROPE_FONT_PATH = FONTS_DIR / "manrope-latin.woff2"
-INTER_FONT_PATH = FONTS_DIR / "inter-latin.woff2"
+IBM_PLEX_SANS_400_PATH = FONTS_DIR / "ibm-plex-sans-400.woff2"
+IBM_PLEX_SANS_500_PATH = FONTS_DIR / "ibm-plex-sans-500.woff2"
+IBM_PLEX_SANS_600_PATH = FONTS_DIR / "ibm-plex-sans-600.woff2"
+IBM_PLEX_MONO_400_PATH = FONTS_DIR / "ibm-plex-mono-400.woff2"
+IBM_PLEX_MONO_500_PATH = FONTS_DIR / "ibm-plex-mono-500.woff2"
 BRAND_LOGO_DARK = ASSETS_DIR / "brand_dark.svg"
 BRAND_LOGO_LIGHT = ASSETS_DIR / "brand_light.svg"
 BRAND_ICON_DARK = ASSETS_DIR / "brand_icon_dark.svg"
@@ -22,8 +25,9 @@ BRAND_ICON_LIGHT = ASSETS_DIR / "brand_icon_light.svg"
 # ---------------------------------------------------------------------------
 # Application branding & required disclaimers
 # ---------------------------------------------------------------------------
-APP_TITLE = "AirQuality IQ — Air Quality Forecasting & Health Alerts"
-APP_SHORT_TITLE = "AirQuality IQ"
+APP_TITLE = "STRATA — Air quality observatory"
+APP_SHORT_TITLE = "STRATA"
+APP_SUBTITLE = "Air quality observatory"
 APP_ICON = ":material/air:"
 
 HISTORICAL_DISCLAIMER = (
@@ -42,64 +46,64 @@ DEFAULT_THEME = "dark"
 THEMES: dict[str, dict[str, str]] = {
     "dark": {
         "name": "Dark",
-        "bg": "#0B1320",
-        "surface": "#152232",
-        "surface_alt": "#1A2B3F",
-        "sidebar_bg": "#0E1827",
-        "text": "#F1F5F9",
-        "text_secondary": "#94A3B8",
-        "text_muted": "#6E829A",
-        "border": "#293B4E",
-        "border_subtle": "#1E2E40",
-        "accent": "#5EEAD4",
-        "accent_hover": "#99F6E4",
-        "accent_soft": "rgba(94, 234, 212, 0.12)",
-        "accent_border": "rgba(94, 234, 212, 0.30)",
-        "accent_on": "#0B1320",
+        "bg": "#17191B",
+        "surface": "#222528",
+        "surface_alt": "#2A2E32",
+        "sidebar_bg": "#1C1F22",
+        "text": "#E8E9E6",
+        "text_secondary": "#A1A7AD",
+        "text_muted": "#888F96",
+        "border": "#35393D",
+        "border_subtle": "#2B2F33",
+        "accent": "#9BB1C1",
+        "accent_hover": "#B5C7D4",
+        "accent_soft": "rgba(155, 177, 193, 0.12)",
+        "accent_border": "rgba(155, 177, 193, 0.30)",
+        "accent_on": "#17191B",
         "danger_bg": "rgba(220, 38, 38, 0.13)",
         "danger_border": "rgba(248, 113, 113, 0.36)",
         "danger_text": "#FCA5A5",
         "warning_bg": "rgba(245, 158, 11, 0.10)",
         "warning_border": "rgba(251, 191, 36, 0.32)",
         "warning_text": "#FDE68A",
-        "info_bg": "rgba(56, 189, 248, 0.10)",
-        "info_border": "rgba(125, 211, 252, 0.28)",
-        "info_text": "#BAE6FD",
-        "pill_bg": "rgba(94, 234, 212, 0.10)",
-        "pill_text": "#5EEAD4",
-        "nav_active_bg": "rgba(94, 234, 212, 0.12)",
-        "nav_hover_bg": "rgba(241, 245, 249, 0.06)",
-        "row_hover_bg": "rgba(241, 245, 249, 0.04)",
+        "info_bg": "rgba(155, 177, 193, 0.12)",
+        "info_border": "rgba(155, 177, 193, 0.28)",
+        "info_text": "#CBD8E2",
+        "pill_bg": "rgba(155, 177, 193, 0.12)",
+        "pill_text": "#9BB1C1",
+        "nav_active_bg": "rgba(155, 177, 193, 0.14)",
+        "nav_hover_bg": "rgba(232, 233, 230, 0.06)",
+        "row_hover_bg": "rgba(232, 233, 230, 0.04)",
         "hero_scrim": (
-            "linear-gradient(108deg, rgba(11,19,32,0.88) 0%, "
-            "rgba(11,19,32,0.68) 54%, rgba(11,19,32,0.40) 100%)"
+            "linear-gradient(108deg, rgba(23,25,27,0.88) 0%, "
+            "rgba(23,25,27,0.70) 54%, rgba(23,25,27,0.44) 100%)"
         ),
-        "hero_text": "#F8FAFC",
-        "hero_sub": "#CBD5E1",
-        "hero_muted": "#94A3B8",
-        "chart_grid": "rgba(148, 163, 184, 0.14)",
-        "chart_ref": "rgba(148, 163, 184, 0.32)",
-        "chart_tooltip_bg": "#152232",
-        "chart_tooltip_border": "#293B4E",
-        "chart_tooltip_text": "#F1F5F9",
-        "muted_bar": "#334155",
+        "hero_text": "#E8E9E6",
+        "hero_sub": "#C5CACF",
+        "hero_muted": "#A1A7AD",
+        "chart_grid": "rgba(161, 167, 173, 0.14)",
+        "chart_ref": "rgba(161, 167, 173, 0.32)",
+        "chart_tooltip_bg": "#222528",
+        "chart_tooltip_border": "#35393D",
+        "chart_tooltip_text": "#E8E9E6",
+        "muted_bar": "#43484E",
         "plotly_template": "plotly_dark",
     },
     "light": {
         "name": "Light",
-        "bg": "#F0F5F8",
+        "bg": "#F3F3F0",
         "surface": "#FFFFFF",
-        "surface_alt": "#F6FAFC",
-        "sidebar_bg": "#FFFFFF",
-        "text": "#142D40",
-        "text_secondary": "#64748B",
-        "text_muted": "#5C7185",
-        "border": "#DCE6ED",
-        "border_subtle": "#E9F0F5",
-        "accent": "#087F75",
-        "accent_hover": "#0F766E",
-        "accent_soft": "rgba(8, 127, 117, 0.09)",
-        "accent_border": "rgba(8, 127, 117, 0.28)",
+        "surface_alt": "#EAEAE6",
+        "sidebar_bg": "#F8F8F6",
+        "text": "#252729",
+        "text_secondary": "#62696E",
+        "text_muted": "#62696E",
+        "border": "#DADCD9",
+        "border_subtle": "#E6E7E4",
+        "accent": "#526D80",
+        "accent_hover": "#425969",
+        "accent_soft": "rgba(82, 109, 128, 0.09)",
+        "accent_border": "rgba(82, 109, 128, 0.28)",
         "accent_on": "#FFFFFF",
         "danger_bg": "rgba(220, 38, 38, 0.07)",
         "danger_border": "rgba(220, 38, 38, 0.28)",
@@ -107,27 +111,27 @@ THEMES: dict[str, dict[str, str]] = {
         "warning_bg": "rgba(217, 119, 6, 0.08)",
         "warning_border": "rgba(217, 119, 6, 0.30)",
         "warning_text": "#92400E",
-        "info_bg": "rgba(2, 132, 199, 0.07)",
-        "info_border": "rgba(2, 132, 199, 0.26)",
-        "info_text": "#075985",
-        "pill_bg": "rgba(8, 127, 117, 0.09)",
-        "pill_text": "#087F75",
-        "nav_active_bg": "rgba(8, 127, 117, 0.10)",
-        "nav_hover_bg": "rgba(20, 45, 64, 0.04)",
-        "row_hover_bg": "rgba(20, 45, 64, 0.03)",
+        "info_bg": "rgba(82, 109, 128, 0.08)",
+        "info_border": "rgba(82, 109, 128, 0.26)",
+        "info_text": "#3B5262",
+        "pill_bg": "rgba(82, 109, 128, 0.09)",
+        "pill_text": "#526D80",
+        "nav_active_bg": "rgba(82, 109, 128, 0.10)",
+        "nav_hover_bg": "rgba(37, 39, 41, 0.04)",
+        "row_hover_bg": "rgba(37, 39, 41, 0.03)",
         "hero_scrim": (
-            "linear-gradient(108deg, rgba(14,32,48,0.84) 0%, "
-            "rgba(14,32,48,0.62) 54%, rgba(14,32,48,0.34) 100%)"
+            "linear-gradient(108deg, rgba(243,243,240,0.92) 0%, "
+            "rgba(243,243,240,0.78) 54%, rgba(243,243,240,0.52) 100%)"
         ),
-        "hero_text": "#F8FAFC",
-        "hero_sub": "#E2EBF1",
-        "hero_muted": "#B8C7D4",
-        "chart_grid": "rgba(20, 45, 64, 0.09)",
-        "chart_ref": "rgba(20, 45, 64, 0.24)",
+        "hero_text": "#252729",
+        "hero_sub": "#4A5054",
+        "hero_muted": "#62696E",
+        "chart_grid": "rgba(37, 39, 41, 0.09)",
+        "chart_ref": "rgba(37, 39, 41, 0.24)",
         "chart_tooltip_bg": "#FFFFFF",
-        "chart_tooltip_border": "#DCE6ED",
-        "chart_tooltip_text": "#142D40",
-        "muted_bar": "#CBD5E1",
+        "chart_tooltip_border": "#DADCD9",
+        "chart_tooltip_text": "#252729",
+        "muted_bar": "#C8CCC8",
         "plotly_template": "plotly_white",
     },
 }

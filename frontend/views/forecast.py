@@ -6,7 +6,7 @@ import html
 
 import streamlit as st
 
-from frontend.charts import build_forecast_context_figure
+from frontend.charts import PLOTLY_CHART_CONFIG, build_forecast_context_figure
 from frontend.components import _strip_html_indent, render_page_header
 from frontend.config import CPCB_SCALE
 from frontend.data_loader import (
@@ -87,8 +87,12 @@ def _render_forecast_comparison(snapshot: dict) -> None:
     latest_aqi = float(snapshot["latest_aqi"])
     predicted_aqi = float(snapshot["predicted_aqi"])
     delta = float(snapshot["predicted_delta"])
+    if abs(delta) < 0.05:
+        delta = 0.0
     delta_sign = "+" if delta > 0 else ""
     direction = _direction_label(delta)
+    delta_glyph = "&uarr;" if delta > 0.05 else ("&darr;" if delta < -0.05 else "&rarr;")
+    direction_html = f"{delta_glyph} {html.escape(direction)}"
     rec_cat = str(snapshot["recorded_category"])
     rec_color = str(snapshot["recorded_color"])
     pred_cat = str(snapshot["predicted_category"])
@@ -118,7 +122,7 @@ def _render_forecast_comparison(snapshot: dict) -> None:
                 </div>
                 <div class="aq-grid-3">
                     <div>
-                        <p class="aq-stat-label" style="text-transform:uppercase;letter-spacing:0.05em;">
+                        <p class="aq-stat-label" style="text-transform:uppercase;letter-spacing:0.05em;white-space:nowrap;">
                             Recorded &middot; {html.escape(str(snapshot["latest_date"]))}
                         </p>
                         <p style="font-family:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:56px;font-weight:500;line-height:1;color:var(--aq-text);margin:0;font-variant-numeric:tabular-nums;">
@@ -130,8 +134,8 @@ def _render_forecast_comparison(snapshot: dict) -> None:
                         </p>
                     </div>
                     <div>
-                        <p class="aq-stat-label" style="text-transform:uppercase;letter-spacing:0.05em;">
-                            Next-day forecast &middot; {html.escape(str(snapshot["forecast_date"]))}
+                        <p class="aq-stat-label" style="text-transform:uppercase;letter-spacing:0.05em;white-space:nowrap;">
+                            Forecast &middot; {html.escape(str(snapshot["forecast_date"]))}
                         </p>
                         <p style="font-family:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:56px;font-weight:500;line-height:1;color:var(--aq-text);margin:0;font-variant-numeric:tabular-nums;">
                             {predicted_aqi:.1f}
@@ -149,7 +153,7 @@ def _render_forecast_comparison(snapshot: dict) -> None:
                             {delta_sign}{delta:.1f}
                         </p>
                         <p style="font-size:13px;color:var(--aq-text-2);margin:8px 0 0 0;">
-                            {html.escape(direction)}
+                            {direction_html}
                         </p>
                     </div>
                 </div>
@@ -251,7 +255,7 @@ def render(theme_mode: str = "dark") -> None:
         st.session_state["selected_station"] = st.session_state["forecast_station_select"]
 
     # Header + shared station selector
-    head_col, sel_col = st.columns([2.2, 1.0], vertical_alignment="bottom")
+    head_col, sel_col = st.columns([2.2, 1.0], vertical_alignment="center")
     with head_col:
         render_page_header(
             title="Forecast",
@@ -266,7 +270,6 @@ def render(theme_mode: str = "dark") -> None:
             key="forecast_station_select",
             on_change=_sync_from_forecast,
         )
-        st.markdown('<div style="height: 16px;"></div>', unsafe_allow_html=True)
 
     snapshot = snapshots[snapshots["station_id"] == selected_station].iloc[0].to_dict()
 
@@ -300,7 +303,7 @@ def render(theme_mode: str = "dark") -> None:
         theme_mode=theme_mode,
         height=320,
     )
-    st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
+    st.plotly_chart(fig, width="stretch", config=PLOTLY_CHART_CONFIG)
     if missing_days > 0:
         st.caption(
             f"{missing_days} missing calendar day(s) in this {cal_days}-day window are left "

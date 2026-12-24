@@ -7,6 +7,20 @@ import plotly.graph_objects as go
 
 from frontend.config import get_theme_tokens
 
+PLOTLY_CHART_CONFIG: dict = {
+    "displayModeBar": "hover",
+    "displaylogo": False,
+    "modeBarButtonsToRemove": [
+        "pan2d",
+        "select2d",
+        "lasso2d",
+        "autoScale2d",
+        "hoverClosestCartesian",
+        "hoverCompareCartesian",
+        "toggleSpikelines",
+    ],
+}
+
 
 def apply_base_chart_layout(
     fig: go.Figure,
@@ -62,7 +76,7 @@ def apply_base_chart_layout(
         showgrid=True,
         gridcolor=t["chart_grid"],
         linecolor="rgba(0,0,0,0)",
-        tickfont={"color": t["text_secondary"], "family": "IBM Plex Sans, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif", "size": 11.5},
+        tickfont={"color": t["text_secondary"], "family": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace", "size": 11},
         title_font={"color": t["text_muted"], "family": "IBM Plex Sans, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif", "size": 11.5},
         zeroline=False,
     )
@@ -529,7 +543,7 @@ def build_correlation_heatmap(
             hovertemplate="%{customdata}<extra></extra>",
             colorbar={
                 "title": {"text": "r", "font": {"color": t["text_secondary"], "family": "IBM Plex Sans, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"}},
-                "tickfont": {"color": t["text_secondary"], "family": "IBM Plex Sans, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif", "size": 11},
+                "tickfont": {"color": t["text_secondary"], "family": "IBM Plex Mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace", "size": 10.5},
                 "outlinecolor": t["border"],
                 "outlinewidth": 1,
             },

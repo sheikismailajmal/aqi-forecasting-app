@@ -79,6 +79,7 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
         {font_css}
 
         :root {{
+            color-scheme: {theme_mode};
             --aq-bg: {t["bg"]};
             --aq-surface: {t["surface"]};
             --aq-surface-alt: {t["surface_alt"]};
@@ -117,7 +118,9 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
             font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
         }}
         [data-testid="stHeader"] {{
-            background-color: transparent !important;
+            background-color: {t["bg"]}cc !important;
+            backdrop-filter: blur(8px) !important;
+            -webkit-backdrop-filter: blur(8px) !important;
         }}
         .block-container {{
             padding: 24px 32px 48px 32px !important;
@@ -181,9 +184,73 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
             background-color: var(--aq-sidebar) !important;
             border-right: 1px solid var(--aq-border-subtle) !important;
         }}
+        /* Scrollbars — dual-theme parity */
+        * {{
+            scrollbar-width: thin;
+            scrollbar-color: var(--aq-border) transparent;
+        }}
+        ::-webkit-scrollbar {{
+            width: 8px;
+            height: 8px;
+        }}
+        ::-webkit-scrollbar-track {{
+            background: transparent;
+        }}
+        ::-webkit-scrollbar-thumb {{
+            background-color: var(--aq-border);
+            border-radius: 999px;
+            border: 2px solid transparent;
+            background-clip: content-box;
+        }}
+        ::-webkit-scrollbar-thumb:hover {{
+            background-color: var(--aq-muted);
+        }}
+
+        /* Keyboard accessibility & reduced motion */
+        a:focus-visible,
+        button:focus-visible,
+        summary:focus-visible,
+        input:focus-visible,
+        [role="tab"]:focus-visible,
+        [data-baseweb="select"]:focus-within {{
+            outline: 2px solid var(--aq-accent) !important;
+            outline-offset: 2px !important;
+        }}
+        @media (prefers-reduced-motion: reduce) {{
+            *, *::before, *::after {{
+                transition: none !important;
+                animation: none !important;
+                scroll-behavior: auto !important;
+            }}
+        }}
+
+        /* Plotly hover-only modebar restraint */
+        .modebar {{
+            background: transparent !important;
+        }}
+        .modebar-btn path {{
+            fill: var(--aq-muted) !important;
+        }}
+        .modebar-btn:hover path {{
+            fill: var(--aq-text) !important;
+        }}
+
+        /* Dark-mode framing for white-background static PNG diagnostics */
+        .aq-diag-frame {{
+            background-color: var(--aq-surface);
+            border: 1px solid var(--aq-border-subtle);
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 12px;
+        }}
+        .aq-diag-frame-dark img {{
+            filter: invert(0.89) hue-rotate(180deg) brightness(0.96);
+            border-radius: 4px;
+        }}
+
         section[data-testid="stSidebar"] [data-testid="stLogo"] {{
-            max-width: 184px;
-            height: 28px;
+            max-width: 210px;
+            height: 40px;
         }}
         [data-testid="stSidebarNav"] {{
             padding-top: 8px !important;
@@ -242,7 +309,9 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
             margin: 4px 12px 8px 12px !important;
         }}
         section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {{
-            padding: 8px 20px 24px 20px !important;
+            padding: 12px 20px 24px 20px !important;
+            border-top: 1px solid var(--aq-border-subtle);
+            margin-top: 8px;
         }}
         section[data-testid="stSidebar"] [data-testid="stCheckbox"] label,
         section[data-testid="stSidebar"] [data-testid="stToggle"] label {{
@@ -268,35 +337,87 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
         /* Sidebar collapse control contrast */
         [data-testid="stSidebarCollapseButton"] button,
         [data-testid="stExpandSidebarButton"] button {{
-            color: var(--aq-text-2) !important;
+            color: var(--aq-text) !important;
+            opacity: 0.78 !important;
+        }}
+        [data-testid="stSidebarCollapseButton"] button:hover,
+        [data-testid="stExpandSidebarButton"] button:hover {{
+            opacity: 1 !important;
+            background-color: var(--aq-nav-hover) !important;
         }}
 
         /* -----------------------------------------------------------
            Native Controls — Cohesive Dual-Theme Styling
+           (Explicit overrides prevent Streamlit dark-base bleed in Light mode)
            ----------------------------------------------------------- */
-        [data-testid="stWidgetLabel"] p {{
+        [data-testid="stWidgetLabel"] p,
+        [data-testid="stWidgetLabel"] label {{
             font-size: 12.5px !important;
             font-weight: 500 !important;
             color: var(--aq-text-2) !important;
             margin-bottom: 4px !important;
         }}
+        [data-testid="stSelectbox"] > div,
+        [data-testid="stMultiSelect"] > div {{
+            background-color: transparent !important;
+        }}
+        [data-testid="stSelectbox"] [data-baseweb="select"],
+        [data-testid="stMultiSelect"] [data-baseweb="select"],
+        [data-testid="stSelectbox"] div[data-baseweb="select"] > div,
+        [data-testid="stMultiSelect"] div[data-baseweb="select"] > div,
+        [data-testid="stSelectbox"] [role="combobox"],
+        [data-testid="stMultiSelect"] [role="combobox"],
+        [data-testid="stSelectbox"] div[class*="control"],
+        [data-testid="stMultiSelect"] div[class*="control"] {{
+            background-color: var(--aq-surface) !important;
+            border-color: var(--aq-border) !important;
+            color: var(--aq-text) !important;
+        }}
         [data-testid="stSelectbox"] div[data-baseweb="select"] > div,
         [data-testid="stMultiSelect"] div[data-baseweb="select"] > div {{
-            background-color: var(--aq-surface) !important;
             border: 1px solid var(--aq-border) !important;
             border-radius: 8px !important;
-            color: var(--aq-text) !important;
             min-height: 40px !important;
         }}
         [data-testid="stSelectbox"] div[data-baseweb="select"] span,
+        [data-testid="stSelectbox"] div[data-baseweb="select"] div,
         [data-testid="stSelectbox"] div[data-baseweb="select"] input,
-        [data-testid="stMultiSelect"] div[data-baseweb="select"] input {{
+        [data-testid="stSelectbox"] input,
+        [data-testid="stMultiSelect"] div[data-baseweb="select"] input,
+        [data-testid="stMultiSelect"] input {{
             color: var(--aq-text) !important;
+            -webkit-text-fill-color: var(--aq-text) !important;
+            background-color: transparent !important;
             font-size: 13.5px !important;
+        }}
+        [data-testid="stSelectbox"] > div > div,
+        [data-testid="stSelectbox"] > div > div > div,
+        [data-testid="stSelectbox"] button,
+        [data-testid="stSelectbox"] button[aria-haspopup="listbox"],
+        [data-testid="stMultiSelect"] > div > div,
+        [data-testid="stMultiSelect"] > div > div > div,
+        [data-testid="stMultiSelect"] button,
+        [data-testid="stDateInput"] > div > div,
+        [data-testid="stDateInput"] > div > div > div,
+        [data-testid="stDateInput"] [data-testid="stDateInputField"] {{
+            background-color: var(--aq-surface) !important;
+            color: var(--aq-text) !important;
+            border-color: var(--aq-border) !important;
+            color-scheme: {theme_mode} !important;
+        }}
+        [data-testid="stSelectbox"] button svg,
+        [data-testid="stSelectbox"] button[aria-haspopup="listbox"] svg,
+        [data-testid="stMultiSelect"] button svg {{
+            fill: var(--aq-text-2) !important;
+            color: var(--aq-text-2) !important;
+        }}
+        [data-testid="stSelectbox"] > div > div > div {{
+            border-radius: 8px !important;
         }}
         [data-testid="stSelectbox"] svg,
         [data-testid="stMultiSelect"] svg {{
             fill: var(--aq-text-2) !important;
+            color: var(--aq-text-2) !important;
         }}
         [data-testid="stMultiSelect"] span[data-baseweb="tag"] {{
             background-color: var(--aq-accent-soft) !important;
@@ -306,20 +427,119 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
         [data-testid="stMultiSelect"] span[data-baseweb="tag"] span {{
             color: var(--aq-text) !important;
         }}
-        [data-testid="stDateInput"] div[data-baseweb="input"] {{
+        /* Dropdown menus, popovers, calendars (BaseWeb portals) */
+        [data-baseweb="popover"],
+        [data-baseweb="popover"] > div,
+        [data-testid="stPopoverBody"] {{
+            background-color: var(--aq-surface) !important;
+            color: var(--aq-text) !important;
+            border: 1px solid var(--aq-border) !important;
+            border-radius: 8px !important;
+        }}
+        [data-testid="stPopoverBody"] p,
+        [data-testid="stPopoverBody"] label,
+        [data-testid="stPopoverBody"] span {{
+            color: var(--aq-text-2) !important;
+        }}
+        [data-baseweb="menu"],
+        [role="listbox"] {{
+            background-color: var(--aq-surface) !important;
+            color: var(--aq-text) !important;
+        }}
+        [role="option"] {{
+            background-color: var(--aq-surface) !important;
+            color: var(--aq-text) !important;
+        }}
+        [role="option"]:hover,
+        [role="option"][aria-selected="true"] {{
+            background-color: var(--aq-accent-soft) !important;
+            color: var(--aq-text) !important;
+        }}
+        [data-baseweb="calendar"],
+        [data-baseweb="calendar"] div,
+        [data-baseweb="calendar"] button {{
+            background-color: var(--aq-surface) !important;
+            color: var(--aq-text) !important;
+        }}
+        [data-baseweb="calendar"] button:hover {{
+            background-color: var(--aq-surface-alt) !important;
+        }}
+        /* Popover trigger buttons (Filters / Dates) */
+        [data-testid="stPopover"] button,
+        [data-testid="stPopover"] > div > button {{
             background-color: var(--aq-surface) !important;
             border: 1px solid var(--aq-border) !important;
             border-radius: 8px !important;
+            color: var(--aq-text) !important;
+            font-size: 13.5px !important;
+            font-weight: 500 !important;
             min-height: 40px !important;
         }}
-        [data-testid="stDateInput"] input {{
+        [data-testid="stPopover"] button:hover {{
+            background-color: var(--aq-surface-alt) !important;
+            border-color: var(--aq-accent-border) !important;
+        }}
+        [data-testid="stPopover"] button p,
+        [data-testid="stPopover"] button span,
+        [data-testid="stPopover"] button svg {{
+            color: var(--aq-text) !important;
+            fill: var(--aq-text-2) !important;
+        }}
+        [data-testid="stDateInput"] div[data-baseweb="input"],
+        [data-testid="stDateInput"] div[data-baseweb="base-input"],
+        [data-testid="stDateInput"] div:has(> input) {{
+            background-color: var(--aq-surface) !important;
+            border-color: var(--aq-border) !important;
+            border-radius: 8px !important;
+            min-height: 40px !important;
+            color-scheme: {theme_mode};
+        }}
+        [data-testid="stDateInput"] div[data-baseweb="input"],
+        [data-testid="stDateInput"] div:has(> input) {{
+            border: 1px solid var(--aq-border) !important;
+        }}
+        [data-testid="stDateInput"] input,
+        [data-testid="stDateInput"] span,
+        [data-testid="stDateInput"] [role="spinbutton"],
+        [data-testid="stDateInput"] [role="spinbutton"] * {{
             color: var(--aq-text) !important;
             font-size: 13.5px !important;
             font-variant-numeric: tabular-nums !important;
+            -webkit-text-fill-color: var(--aq-text) !important;
+            color-scheme: {theme_mode} !important;
+        }}
+        [data-testid="stDateInput"] input {{
+            background-color: var(--aq-surface) !important;
+        }}
+        [data-testid="stPopoverBody"] [data-testid="stDateInput"] span,
+        [data-testid="stPopoverBody"] [data-testid="stDateInput"] [role="spinbutton"] {{
+            color: var(--aq-text) !important;
+            color-scheme: {theme_mode} !important;
+        }}
+        [data-testid="stDateInput"] svg,
+        [data-testid="stDateInput"] button {{
+            fill: var(--aq-text-2) !important;
+            color: var(--aq-text-2) !important;
             background-color: transparent !important;
         }}
-        [data-testid="stDateInput"] svg {{
-            fill: var(--aq-text-2) !important;
+        /* PyDeck / MapLibre controls parity */
+        .maplibregl-ctrl-group,
+        .mapboxgl-ctrl-group {{
+            background-color: var(--aq-surface) !important;
+            border: 1px solid var(--aq-border) !important;
+            box-shadow: none !important;
+        }}
+        .maplibregl-ctrl-group button,
+        .mapboxgl-ctrl-group button {{
+            background-color: var(--aq-surface) !important;
+            color: var(--aq-text) !important;
+        }}
+        .maplibregl-ctrl-group button:hover,
+        .mapboxgl-ctrl-group button:hover {{
+            background-color: var(--aq-surface-alt) !important;
+        }}
+        .maplibregl-ctrl-icon {{
+            filter: {"invert(0.85)" if theme_mode == "dark" else "none"} !important;
         }}
         [data-testid="stCheckbox"] label p,
         [data-testid="stToggle"] label p {{
@@ -371,17 +591,24 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
             border: 1px solid var(--aq-border-subtle) !important;
             border-radius: 8px !important;
         }}
-        [data-testid="stExpander"] summary {{
+        [data-testid="stExpander"] summary,
+        [data-testid="stExpander"] details[open] summary,
+        [data-testid="stExpander"] summary:hover {{
+            background-color: var(--aq-surface) !important;
             color: var(--aq-text) !important;
             font-size: 14px !important;
             font-weight: 500 !important;
+            border-radius: 8px !important;
         }}
-        [data-testid="stExpander"] summary p {{
+        [data-testid="stExpander"] summary p,
+        [data-testid="stExpander"] details[open] summary p,
+        [data-testid="stExpander"] summary span {{
             color: var(--aq-text) !important;
             font-weight: 500 !important;
         }}
         [data-testid="stExpander"] summary svg {{
             fill: var(--aq-text-2) !important;
+            color: var(--aq-text-2) !important;
         }}
 
         /* Download button */
@@ -434,40 +661,45 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
         .aq-page-header {{
             margin-bottom: 16px;
         }}
+        [data-testid="stMarkdownContainer"] h1.aq-page-title,
         .aq-page-title {{
             font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
-            font-size: 32px;
-            font-weight: 600;
-            color: var(--aq-text);
-            letter-spacing: -0.025em;
-            line-height: 1.2;
-            margin: 0;
+            font-size: 32px !important;
+            font-weight: 600 !important;
+            color: var(--aq-text) !important;
+            letter-spacing: -0.025em !important;
+            line-height: 1.2 !important;
+            margin: 0 !important;
         }}
+        [data-testid="stMarkdownContainer"] p.aq-page-desc,
         .aq-page-desc {{
-            font-size: 14px;
-            color: var(--aq-text-2);
-            margin: 4px 0 0 0;
-            line-height: 1.5;
+            font-size: 14px !important;
+            color: var(--aq-text-2) !important;
+            margin: 4px 0 0 0 !important;
+            line-height: 1.5 !important;
         }}
+        [data-testid="stMarkdownContainer"] p.aq-disclaimer-quiet,
         .aq-disclaimer-quiet {{
-            font-size: 12px;
-            color: var(--aq-muted);
-            margin: 6px 0 0 0;
-            line-height: 1.45;
+            font-size: 12px !important;
+            color: var(--aq-muted) !important;
+            margin: 6px 0 0 0 !important;
+            line-height: 1.45 !important;
         }}
+        [data-testid="stMarkdownContainer"] p.aq-section-title,
         .aq-section-title {{
             font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
-            font-size: 18px;
-            font-weight: 500;
-            color: var(--aq-text);
-            letter-spacing: -0.015em;
-            margin: 0 0 4px 0;
+            font-size: 18px !important;
+            font-weight: 500 !important;
+            color: var(--aq-text) !important;
+            letter-spacing: -0.015em !important;
+            margin: 0 0 4px 0 !important;
         }}
+        [data-testid="stMarkdownContainer"] p.aq-section-sub,
         .aq-section-sub {{
-            font-size: 13px;
-            color: var(--aq-muted);
-            margin: 0 0 12px 0;
-            line-height: 1.5;
+            font-size: 13px !important;
+            color: var(--aq-muted) !important;
+            margin: 0 0 12px 0 !important;
+            line-height: 1.5 !important;
         }}
 
         /* -----------------------------------------------------------
@@ -516,35 +748,44 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
             border-radius: 8px;
             padding: 16px 18px;
             margin-bottom: 16px;
+            min-height: 112px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
         }}
         .aq-stat-card-compact {{
             padding: 14px 16px;
             margin-bottom: 14px;
+            min-height: 92px;
         }}
+        [data-testid="stMarkdownContainer"] p.aq-stat-label,
         .aq-stat-label {{
-            font-size: 11.5px;
-            font-weight: 500;
-            color: var(--aq-muted);
-            margin: 0 0 6px 0;
-            letter-spacing: 0.02em;
+            font-size: 11px !important;
+            font-weight: 500 !important;
+            color: var(--aq-muted) !important;
+            margin: 0 0 6px 0 !important;
+            letter-spacing: 0.02em !important;
         }}
+        [data-testid="stMarkdownContainer"] p.aq-stat-value,
         .aq-stat-value {{
             font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
-            font-size: 28px;
-            font-weight: 500;
-            line-height: 1.1;
-            color: var(--aq-text);
-            margin: 0;
-            font-variant-numeric: tabular-nums;
+            font-size: 28px !important;
+            font-weight: 500 !important;
+            line-height: 1.1 !important;
+            color: var(--aq-text) !important;
+            margin: 0 !important;
+            font-variant-numeric: tabular-nums !important;
         }}
+        [data-testid="stMarkdownContainer"] p.aq-stat-value-sm,
         .aq-stat-value-sm {{
-            font-size: 24px;
+            font-size: 24px !important;
         }}
+        [data-testid="stMarkdownContainer"] p.aq-stat-sub,
         .aq-stat-sub {{
-            font-size: 11.5px;
-            color: var(--aq-muted);
-            margin: 5px 0 0 0;
-            line-height: 1.35;
+            font-size: 11.5px !important;
+            color: var(--aq-muted) !important;
+            margin: 5px 0 0 0 !important;
+            line-height: 1.35 !important;
         }}
 
         .aq-grid-2 {{
@@ -643,6 +884,10 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
             border-bottom: 1px solid var(--aq-border);
         }}
         .aq-table th {{
+            position: sticky;
+            top: 0;
+            background-color: var(--aq-surface);
+            z-index: 1;
             padding: 10px 10px 8px 10px;
             font-size: 11px;
             font-weight: 600;
@@ -661,6 +906,46 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
         }}
         .aq-table tbody tr:hover {{
             background-color: var(--aq-row-hover);
+        }}
+        .aq-table tbody tr.aq-row-active {{
+            background-color: var(--aq-accent-soft);
+        }}
+        .aq-table tbody tr.aq-row-active td.aq-cell-strong {{
+            color: var(--aq-text);
+        }}
+        .aq-scroll-hint {{
+            display: none;
+            font-size: 11px;
+            color: var(--aq-muted);
+            margin: -10px 0 12px 2px;
+        }}
+        .aq-badge-muted {{
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 500;
+            background-color: var(--aq-surface-alt);
+            color: var(--aq-muted);
+            border: 1px solid var(--aq-border-subtle);
+            white-space: nowrap;
+        }}
+        .aq-badge-alert {{
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+            background-color: var(--aq-danger-bg);
+            color: var(--aq-danger-text);
+            border: 1px solid var(--aq-danger-border);
+            white-space: nowrap;
+        }}
+        .aq-popover-hint {{
+            font-size: 12px;
+            color: var(--aq-muted);
+            margin: 2px 0 10px 0;
+            font-variant-numeric: tabular-nums;
         }}
         .aq-table td {{
             padding: 10px;
@@ -725,63 +1010,69 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
             gap: 12px;
             margin-bottom: 36px;
         }}
+        [data-testid="stMarkdownContainer"] p.aq-hero-loc,
         .aq-hero-loc {{
             font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
-            font-size: 20px;
-            font-weight: 500;
-            color: {t["hero_text"]};
-            letter-spacing: -0.015em;
-            margin: 0;
+            font-size: 20px !important;
+            font-weight: 500 !important;
+            color: {t["hero_text"]} !important;
+            letter-spacing: -0.015em !important;
+            margin: 0 !important;
         }}
+        [data-testid="stMarkdownContainer"] p.aq-hero-meta,
         .aq-hero-meta {{
-            font-size: 12px;
-            color: {t["hero_sub"]};
-            opacity: 0.90;
-            margin: 0;
-            font-variant-numeric: tabular-nums;
+            font-size: 12px !important;
+            color: {t["hero_sub"]} !important;
+            opacity: 0.90 !important;
+            margin: 0 !important;
+            font-variant-numeric: tabular-nums !important;
         }}
         .aq-hero-figures {{
             display: flex;
             flex-wrap: wrap;
             align-items: flex-end;
             gap: 64px;
-            margin-bottom: 36px;
+            margin-bottom: 32px;
         }}
+        [data-testid="stMarkdownContainer"] p.aq-hero-label,
         .aq-hero-label {{
-            font-size: 12px;
-            font-weight: 500;
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
-            color: {t["hero_sub"]};
-            opacity: 0.88;
-            margin: 0 0 8px 0;
+            font-size: 12px !important;
+            font-weight: 500 !important;
+            letter-spacing: 0.04em !important;
+            text-transform: uppercase !important;
+            color: {t["hero_sub"]} !important;
+            opacity: 0.88 !important;
+            margin: 0 0 8px 0 !important;
         }}
+        [data-testid="stMarkdownContainer"] p.aq-hero-number,
         .aq-hero-number {{
             font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
-            font-size: 72px;
-            font-weight: 500;
-            line-height: 0.94;
-            letter-spacing: -0.03em;
-            font-variant-numeric: tabular-nums;
-            color: {t["hero_text"]};
-            margin: 0;
+            font-size: 72px !important;
+            font-weight: 500 !important;
+            line-height: 0.94 !important;
+            letter-spacing: -0.03em !important;
+            font-variant-numeric: tabular-nums !important;
+            color: {t["hero_text"]} !important;
+            margin: 0 !important;
         }}
+        [data-testid="stMarkdownContainer"] p.aq-hero-number-sm,
         .aq-hero-number-sm {{
             font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
-            font-size: 52px;
-            font-weight: 500;
-            line-height: 1.0;
-            letter-spacing: -0.025em;
-            font-variant-numeric: tabular-nums;
-            color: {t["hero_text"]};
-            opacity: 0.94;
-            margin: 0;
+            font-size: 52px !important;
+            font-weight: 500 !important;
+            line-height: 1.0 !important;
+            letter-spacing: -0.025em !important;
+            font-variant-numeric: tabular-nums !important;
+            color: {t["hero_text"]} !important;
+            opacity: 0.94 !important;
+            margin: 0 !important;
         }}
+        [data-testid="stMarkdownContainer"] p.aq-hero-caption,
         .aq-hero-caption {{
-            font-size: 13px;
-            color: {t["hero_muted"]};
-            margin: 8px 0 0 0;
-            font-variant-numeric: tabular-nums;
+            font-size: 13px !important;
+            color: {t["hero_muted"]} !important;
+            margin: 8px 0 0 0 !important;
+            font-variant-numeric: tabular-nums !important;
         }}
 
         /* Whisper-slim CPCB hairline scale inside Hero */
@@ -924,8 +1215,9 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
             .block-container {{
                 padding: 16px 18px 36px 18px !important;
             }}
+            [data-testid="stMarkdownContainer"] h1.aq-page-title,
             .aq-page-title {{
-                font-size: 26px;
+                font-size: 26px !important;
             }}
             .aq-hero {{
                 padding: 24px 22px 20px 22px;
@@ -938,11 +1230,13 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
                 gap: 28px;
                 margin-bottom: 24px;
             }}
+            [data-testid="stMarkdownContainer"] p.aq-hero-number,
             .aq-hero-number {{
-                font-size: 60px;
+                font-size: 60px !important;
             }}
+            [data-testid="stMarkdownContainer"] p.aq-hero-number-sm,
             .aq-hero-number-sm {{
-                font-size: 44px;
+                font-size: 44px !important;
             }}
             .aq-cpcb-grid {{
                 grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -978,11 +1272,28 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
                 transform: rotate(90deg);
                 line-height: 1;
             }}
-            .aq-hero-number {{
-                font-size: 52px;
+            .aq-scroll-hint {{
+                display: block;
             }}
+            .aq-hero {{
+                padding: 20px 18px 18px 18px;
+                margin: 12px 0 20px 0;
+            }}
+            .aq-hero-figures {{
+                gap: 20px;
+                margin-bottom: 20px;
+            }}
+            [data-testid="stMarkdownContainer"] p.aq-hero-number,
+            .aq-hero-number {{
+                font-size: 52px !important;
+            }}
+            [data-testid="stMarkdownContainer"] p.aq-hero-number-sm,
             .aq-hero-number-sm {{
-                font-size: 38px;
+                font-size: 38px !important;
+            }}
+            .aq-stat-card {{
+                min-height: auto;
+                margin-bottom: 10px;
             }}
         }}
         </style>
@@ -1007,7 +1318,7 @@ def _strip_html_indent(markup: str) -> str:
 def render_page_header(
     title: str,
     description: str = "",
-    show_disclaimer: bool = True,
+    show_disclaimer: bool = False,
 ) -> None:
     """Render a quiet, minimal page header with restrained hierarchy."""
     desc_html = (
@@ -1065,15 +1376,18 @@ def render_themed_table(
     strong_col: int = 0,
     wrap_title: str | None = None,
     wrap_sub: str | None = None,
+    highlight_row_index: int | None = None,
+    raw_html_cols: set[int] | None = None,
 ) -> None:
-    """Render a clean HTML table with full Light/Dark theme parity (escapes all cells)."""
+    """Render a clean HTML table with full Light/Dark theme parity (escapes all cells unless listed in raw_html_cols)."""
     col_align = align or ["left"] * len(headers)
+    safe_raw = raw_html_cols or set()
     th_html = "".join(
         f'<th class="{"aq-num" if col_align[i] == "right" else ""}">{html.escape(str(h))}</th>'
         for i, h in enumerate(headers)
     )
     body_rows = []
-    for row in rows:
+    for r_idx, row in enumerate(rows):
         tds = []
         for i, cell in enumerate(row):
             classes = []
@@ -1082,8 +1396,10 @@ def render_themed_table(
             if col_align[i] == "right":
                 classes.append("aq-num")
             cls_attr = f' class="{" ".join(classes)}"' if classes else ""
-            tds.append(f"<td{cls_attr}>{html.escape(str(cell))}</td>")
-        body_rows.append(f"<tr>{''.join(tds)}</tr>")
+            content = str(cell) if i in safe_raw else html.escape(str(cell))
+            tds.append(f"<td{cls_attr}>{content}</td>")
+        tr_cls = ' class="aq-row-active"' if highlight_row_index is not None and r_idx == highlight_row_index else ""
+        body_rows.append(f"<tr{tr_cls}>{''.join(tds)}</tr>")
 
     header_html = ""
     if wrap_title:
@@ -1108,6 +1424,7 @@ def render_themed_table(
                     <tbody>{''.join(body_rows)}</tbody>
                 </table>
             </div>
+            <p class="aq-scroll-hint">Swipe horizontally to view all columns &rarr;</p>
             """
         ),
         unsafe_allow_html=True,
@@ -1119,6 +1436,8 @@ def render_hero_section(snapshot: dict) -> None:
     latest_aqi = float(snapshot["latest_aqi"])
     predicted_aqi = float(snapshot["predicted_aqi"])
     delta = float(snapshot["predicted_delta"])
+    if abs(delta) < 0.05:
+        delta = 0.0
     delta_sign = "+" if delta > 0 else ""
     rec_cat = str(snapshot["recorded_category"])
     rec_color = str(snapshot["recorded_color"])
@@ -1132,18 +1451,36 @@ def render_hero_section(snapshot: dict) -> None:
         else ""
     )
 
+    delta_glyph = "&uarr;" if delta > 0.05 else ("&darr;" if delta < -0.05 else "&rarr;")
+    rec_pct = max(0.0, min(100.0, (latest_aqi / 500.0) * 100.0))
+    pred_pct = max(0.0, min(100.0, (predicted_aqi / 500.0) * 100.0))
+
+    cpcb_widths = [
+        ("Good", "0–50", "#00B050", 10.0),
+        ("Satisfactory", "51–100", "#92D050", 10.0),
+        ("Moderate", "101–200", "#FFC000", 20.0),
+        ("Poor", "201–300", "#FF6600", 20.0),
+        ("Very Poor", "301–400", "#FF0000", 20.0),
+        ("Severe", "401–500", "#990000", 20.0),
+    ]
     norm_pred = pred_cat.lower().replace("moderately polluted", "moderate")
     scale_segs = "".join(
-        f"""
-        <div class="aq-cpcb-seg">
-            <div class="aq-cpcb-bar" style="background-color:{color};opacity:{'1' if label.lower() == norm_pred else '0.35'};height:{'6px' if label.lower() == norm_pred else '4px'};"></div>
-            <div class="aq-cpcb-text" style="opacity:{'1' if label.lower() == norm_pred else '0.72'};font-weight:{'600' if label.lower() == norm_pred else '400'};">
-                <span>{html.escape(label)}</span>
-                <span>{html.escape(rng)}</span>
-            </div>
-        </div>
-        """
-        for label, rng, color in CPCB_SCALE
+        f'<div style="width:{width}%;background-color:{color};opacity:{"1" if label.lower() == norm_pred else "0.45"};height:7px;" '
+        f'title="{html.escape(label)} ({html.escape(rng)})"></div>'
+        for label, rng, color, width in cpcb_widths
+    )
+    ticks = "".join(
+        f'<span class="aq-cpcb-tick{" aq-cpcb-tick-minor" if val in (50, 400) else ""}" '
+        f'style="left:{pct}%;">{val}</span>'
+        for val, pct in [(0, 0), (50, 10), (100, 20), (200, 40), (300, 60), (400, 80), (500, 100)]
+    )
+    scale_legend = "".join(
+        f'<span style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap;'
+        f'font-weight:{"600" if label.lower() == norm_pred else "400"};'
+        f'opacity:{"1" if label.lower() == norm_pred else "0.78"};">'
+        f'<span class="aq-cat-dot" style="width:7px;height:7px;margin-right:0;background:{color};"></span>'
+        f"{html.escape(label)}</span>"
+        for label, _, color, _ in cpcb_widths
     )
     st.markdown(
         _strip_html_indent(
@@ -1167,11 +1504,19 @@ def render_hero_section(snapshot: dict) -> None:
                         <p class="aq-hero-number-sm">{predicted_aqi:.1f}</p>
                         <p class="aq-hero-caption">
                             <span class="aq-cat-dot" style="background:{pred_color};"></span>
-                            {html.escape(pred_cat)} &middot; {delta_sign}{delta:.1f} vs recorded{alert_html}
+                            {html.escape(pred_cat)} &middot; {delta_glyph} {delta_sign}{delta:.1f} vs recorded{alert_html}
                         </p>
                     </div>
                 </div>
-                <div class="aq-cpcb-grid">{scale_segs}</div>
+                <div style="position:relative;padding-top:10px;padding-bottom:18px;">
+                    <div style="display:flex;width:100%;border-radius:999px;overflow:hidden;gap:1px;">{scale_segs}</div>
+                    <div title="Recorded AQI: {latest_aqi:.1f}"
+                        style="position:absolute;top:7px;left:{rec_pct:.2f}%;transform:translateX(-50%);width:11px;height:11px;border-radius:999px;background:transparent;border:2px solid var(--aq-text);"></div>
+                    <div title="Forecast AQI: {predicted_aqi:.1f}"
+                        style="position:absolute;top:6px;left:{pred_pct:.2f}%;transform:translateX(-50%);width:13px;height:13px;border-radius:999px;background:{pred_color};border:2px solid var(--aq-surface);box-shadow:0 0 0 1.5px var(--aq-text);"></div>
+                    <div class="aq-cpcb-ticks">{ticks}</div>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:11px;color:var(--aq-text-2);margin-top:4px;">{scale_legend}</div>
             </div>
             """
         ),
@@ -1249,6 +1594,7 @@ def render_map_legend_caption(attribution: str) -> None:
             <p class="aq-disclaimer-quiet" style="font-size:11px;margin-top:6px;">
                 Discrete monitoring stations only (not city-wide coverage or live monitoring).
                 Latest available dates vary by station. {html.escape(attribution)}.
+                If basemap tiles appear blank offline, station markers and the dropdown selector remain interactive.
             </p>
             """
         ),

@@ -7,9 +7,9 @@ import pydeck as pdk
 
 from frontend.config import BASEMAP_STYLES, get_theme_tokens
 
-INDIA_VIEW_LAT = 19.2
-INDIA_VIEW_LON = 79.0
-INDIA_VIEW_ZOOM = 4.05
+INDIA_VIEW_LAT = 18.8
+INDIA_VIEW_LON = 79.8
+INDIA_VIEW_ZOOM = 3.25
 
 PRECISION_LABELS = {
     "station": "Station-level coordinates",
@@ -72,26 +72,26 @@ def build_monitoring_map(
     plot_df["line_color"] = plot_df["is_selected"].map(
         lambda sel: (stroke_rgb + [255]) if sel else (stroke_rgb + [150])
     )
-    plot_df["radius_px"] = plot_df["is_selected"].map(lambda sel: 11 if sel else 7.5)
-    plot_df["line_width"] = plot_df["is_selected"].map(lambda sel: 2.5 if sel else 1.2)
+    plot_df["radius_px"] = plot_df["is_selected"].map(lambda sel: 9 if sel else 6.5)
+    plot_df["line_width"] = plot_df["is_selected"].map(lambda sel: 2.0 if sel else 1.2)
 
-    # Outer ring exclusively for the currently selected monitoring station
+    # Subtle outer ring exclusively for the currently selected monitoring station
     selected_df = plot_df[plot_df["is_selected"]].copy()
     selected_ring = pdk.Layer(
         "ScatterplotLayer",
         data=selected_df,
         id="selected_ring_layer",
         get_position=["lon", "lat"],
-        get_radius=19,
+        get_radius=13,
         radius_units="pixels",
-        radius_min_pixels=16,
-        radius_max_pixels=24,
+        radius_min_pixels=12,
+        radius_max_pixels=16,
         filled=True,
-        get_fill_color=accent_rgb + [45],
+        get_fill_color=accent_rgb + [20],
         stroked=True,
-        get_line_color=accent_rgb + [215],
+        get_line_color=accent_rgb + [185],
         line_width_units="pixels",
-        get_line_width=1.8,
+        get_line_width=1.5,
         pickable=False,
     )
 
@@ -102,8 +102,8 @@ def build_monitoring_map(
         get_position=["lon", "lat"],
         get_radius="radius_px",
         radius_units="pixels",
-        radius_min_pixels=6,
-        radius_max_pixels=16,
+        radius_min_pixels=5,
+        radius_max_pixels=12,
         filled=True,
         get_fill_color="fill_color",
         stroked=True,
@@ -153,7 +153,7 @@ def build_monitoring_map(
             latitude=INDIA_VIEW_LAT,
             longitude=INDIA_VIEW_LON,
             zoom=INDIA_VIEW_ZOOM,
-            min_zoom=3.2,
+            min_zoom=2.8,
             max_zoom=14.0,
             pitch=0,
             bearing=0,

@@ -7,6 +7,7 @@ import pandas as pd
 import streamlit as st
 
 from frontend.charts import (
+    PLOTLY_CHART_CONFIG,
     build_correlation_heatmap,
     build_pollutant_aqi_scatter,
     build_pollutant_trend_figure,
@@ -28,9 +29,9 @@ from frontend.data_loader import (
 )
 
 _PRESETS: dict[str, int | None] = {
-    "30 days": 30,
-    "90 days": 90,
-    "1 year": 365,
+    "30d": 30,
+    "90d": 90,
+    "1y": 365,
     "All": None,
 }
 _MIN_CORR_PAIRS = 3
@@ -87,7 +88,6 @@ def render(theme_mode: str = "dark") -> None:
         title="Pollutants",
         description="Explore historical concentrations, averaging windows, and pollutant–AQI relationships.",
     )
-    st.caption("Lead (Pb) is not measured in this dataset.")
 
     # Shared station synchronization (keeps Overview/Forecast on modeled stations)
     shared = st.session_state.get("selected_station", station_ids[0])
@@ -105,8 +105,8 @@ def render(theme_mode: str = "dark") -> None:
             st.session_state["selected_station"] = chosen
             st.session_state["_pol_last_shared"] = chosen
 
-    # Compact primary filter row
-    c1, c2, c3 = st.columns([1.4, 1.2, 0.9], vertical_alignment="bottom")
+    # Single-row primary toolbar (date range inside popover; snapshot picker next to snapshot table)
+    c1, c2, c3, c4 = st.columns([1.35, 1.25, 0.85, 0.65], vertical_alignment="bottom")
     with c1:
         selected_station = st.selectbox(
             "Monitoring station",
@@ -139,48 +139,60 @@ def render(theme_mode: str = "dark") -> None:
         st.warning("This station has no valid recorded pollutant observations.")
         return
 
-    # Snapshot date picker (anchored to latest valid pollutant date, never mixes dates!)
+    # Snapshot date picker (reset if station changed OR widget key was cleared on page navigation)
     snap_sig = f"snap|{selected_station}"
-    if st.session_state.get("_pol_snap_sig") != snap_sig:
+    if st.session_state.get("_pol_snap_sig") != snap_sig or "pol_snapshot_date" not in st.session_state:
         st.session_state["pol_snapshot_date"] = max_date
         st.session_state["_pol_snap_sig"] = snap_sig
 
-    # Date-range controls
-    p_col, s_col, e_col, sd_col = st.columns([1.3, 0.85, 0.85, 0.85], vertical_alignment="bottom")
-    with p_col:
-        preset_label = st.segmented_control(
-            "Quick range",
-            options=list(_PRESETS.keys()),
-            default="1 year",
-            key="pol_preset",
-            width="stretch",
-        )
-    active_preset = preset_label or "1 year"
-    preset_days = _PRESETS[active_preset]
-    preset_start = (
-        min_date
-        if preset_days is None
-        else max(min_date, (pd.Timestamp(max_date) - pd.Timedelta(days=preset_days - 1)).date())
+    with c4:
+        with st.popover("Dates", width="stretch"):
+            preset_label = st.segmented_control(
+                "Quick range",
+                options=list(_PRESETS.keys()),
+                default="1y",
+                key="pol_preset",
+                width="stretch",
+            )
+            active_preset = preset_label or "1y"
+            preset_days = _PRESETS[active_preset]
+            preset_start = (
+                min_date
+                if preset_days is None
+                else max(min_date, (pd.Timestamp(max_date) - pd.Timedelta(days=preset_days - 1)).date())
+            )
+            range_sig = f"{selected_station}|{active_preset}"
+            if (
+                st.session_state.get("_pol_range_sig") != range_sig
+                or "pol_start_date" not in st.session_state
+                or "pol_end_date" not in st.session_state
+            ):
+                st.session_state["pol_start_date"] = preset_start
+                st.session_state["pol_end_date"] = max_date
+                st.session_state["_pol_range_sig"] = range_sig
+            start_date = st.date_input("Start date", min_value=min_date, max_value=max_date, key="pol_start_date")
+            end_date = st.date_input("End date", min_value=min_date, max_value=max_date, key="pol_end_date")
+
+    st.markdown(
+        f'<p class="aq-popover-hint">Range: {start_date} &rarr; {end_date} ({active_preset})</p>',
+        unsafe_allow_html=True,
     )
-    range_sig = f"{selected_station}|{active_preset}"
-    if st.session_state.get("_pol_range_sig") != range_sig:
-        st.session_state["pol_start_date"] = preset_start
-        st.session_state["pol_end_date"] = max_date
-        st.session_state["_pol_range_sig"] = range_sig
 
-    with s_col:
-        start_date = st.date_input("Start date", min_value=min_date, max_value=max_date, key="pol_start_date")
-    with e_col:
-        end_date = st.date_input("End date", min_value=min_date, max_value=max_date, key="pol_end_date")
-    with sd_col:
+    # 1. Single-date pollutant snapshot (picker sits right beside the snapshot section it controls!)
+    snap_head, snap_pick = st.columns([2.2, 0.9], vertical_alignment="bottom")
+    with snap_head:
+        st.markdown(
+            '<p class="aq-section-title" style="margin:0;">Single-date snapshot</p>',
+            unsafe_allow_html=True,
+        )
+    with snap_pick:
         snap_date = st.date_input("Snapshot date", min_value=min_date, max_value=max_date, key="pol_snapshot_date")
-
-    # 1. Single-date pollutant snapshot (never backfills missing values from older dates!)
     obs_date_str, snap_readings = get_pollutant_snapshot_for_date(pol_df, selected_station, snap_date)
     _render_snapshot_table(obs_date_str, snap_readings)
     st.caption(
-        "Raw pollutant concentrations have different units (CO is in mg/m³, others in µg/m³) "
-        "and are NOT added together, converted to AQI categories, or ranked as 'dominant' by raw value."
+        "Lead (Pb) is not measured in this dataset. Raw pollutant concentrations have different units "
+        "(CO is in mg/m³, others in µg/m³) and are NOT added together, converted to AQI categories, "
+        "or ranked as 'dominant' by raw value."
     )
 
     if start_date > end_date:
@@ -191,8 +203,8 @@ def render(theme_mode: str = "dark") -> None:
         pol_df, selected_station, selected_pollutant, start_date, end_date
     )
 
-    # 2. Compact pollutant summary statistics row
-    m1, m2, m3, m4, m5 = st.columns(5, gap="small")
+    # 2. Balanced 4-card pollutant summary statistics row
+    m1, m2, m3, m4 = st.columns(4, gap="medium")
     with m1:
         render_stat_card("Mean", f"{stats['mean']:.2f}" if stats["mean"] is not None else "N/A", p_unit, compact=True)
     with m2:
@@ -200,9 +212,12 @@ def render(theme_mode: str = "dark") -> None:
     with m3:
         render_stat_card("Maximum", f"{stats['max']:.2f}" if stats["max"] is not None else "N/A", p_unit, compact=True)
     with m4:
-        render_stat_card("Valid days", f"{stats['valid_count']:,}", f"of {stats['calendar_days']:,} days", compact=True)
-    with m5:
-        render_stat_card("Missing", f"{stats['missing_pct']:.1f}%", "preserved as NaN", compact=True)
+        render_stat_card(
+            "Valid days",
+            f"{stats['valid_count']:,}",
+            f"{stats['missing_pct']:.1f}% missing · {stats['calendar_days']:,} total",
+            compact=True,
+        )
 
     # 3. Primary pollutant concentration chart
     if stats["valid_count"] == 0:
@@ -218,7 +233,7 @@ def render(theme_mode: str = "dark") -> None:
             theme_mode=theme_mode,
             height=330,
         )
-        st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
+        st.plotly_chart(fig, width="stretch", config=PLOTLY_CHART_CONFIG)
         st.caption(
             f"{p_meta.short_label} ({p_meta.averaging_window}, {p_unit}). "
             + (
@@ -270,7 +285,7 @@ def render(theme_mode: str = "dark") -> None:
                     height=320,
                 ),
                 width="stretch",
-                config={"displayModeBar": False},
+                config=PLOTLY_CHART_CONFIG,
             )
         st.caption(
             "Uses matching station-date observations only (rows missing either variable are excluded). "
@@ -294,7 +309,7 @@ def render(theme_mode: str = "dark") -> None:
                 height=420,
             ),
             width="stretch",
-            config={"displayModeBar": False},
+            config=PLOTLY_CHART_CONFIG,
         )
         st.caption(
             f"Computed using pairwise valid observations (minimum {_MIN_CORR_PAIRS} paired days; "

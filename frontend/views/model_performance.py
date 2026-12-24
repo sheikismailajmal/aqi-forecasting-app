@@ -7,10 +7,12 @@ import pandas as pd
 import streamlit as st
 
 from frontend.charts import (
+    PLOTLY_CHART_CONFIG,
     build_model_comparison_figure,
     build_station_performance_figure,
 )
 from frontend.components import (
+    _load_base64,
     _strip_html_indent,
     render_page_header,
     render_stat_card,
@@ -181,7 +183,7 @@ def render(theme_mode: str = "dark") -> None:
                 lower_is_better=lower_better, theme_mode=theme_mode, height=250,
             ),
             width="stretch",
-            config={"displayModeBar": False},
+            config=PLOTLY_CHART_CONFIG,
         )
         # Dynamic MAE improvement over Persistence Baseline
         lgb_rows = mc_df[mc_df["Model"].str.contains("LightGBM", case=False)]
@@ -244,24 +246,29 @@ def render(theme_mode: str = "dark") -> None:
                 height=350,
             ),
             width="stretch",
-            config={"displayModeBar": False},
+            config=PLOTLY_CHART_CONFIG,
         )
-        sorted_tbl = st_work.sort_values(sm_col, ascending=sm_lower)
-        st_rows = [
-            [
-                str(r["display_name"]),
-                f"{int(r['Days']):,}",
-                f"{float(r['MAE']):.2f}",
-                f"{float(r['RMSE']):.2f}",
-                f"{float(r['R2']):.4f}",
-                f"{float(r['Category_Acc_%']):.2f}%",
-            ]
-            for _, r in sorted_tbl.iterrows()
-        ]
+        sorted_tbl = st_work.sort_values(sm_col, ascending=sm_lower).reset_index(drop=True)
+        active_st_idx = None
+        st_rows = []
+        for idx, r in sorted_tbl.iterrows():
+            if selected_sid and str(r["Station"]) == str(selected_sid):
+                active_st_idx = idx
+            st_rows.append(
+                [
+                    str(r["display_name"]),
+                    f"{int(r['Days']):,}",
+                    f"{float(r['MAE']):.2f}",
+                    f"{float(r['RMSE']):.2f}",
+                    f"{float(r['R2']):.4f}",
+                    f"{float(r['Category_Acc_%']):.2f}%",
+                ]
+            )
         render_themed_table(
             headers=["Station", "Test Days", "MAE", "RMSE", "R²", "Category Acc"],
             rows=st_rows,
             align=["left", "right", "right", "right", "right", "right"],
+            highlight_row_index=active_st_idx,
         )
 
     # 5. High-pollution alert detection (> 200)
@@ -320,12 +327,26 @@ def render(theme_mode: str = "dark") -> None:
             "and 6-category confusion-matrix charts are omitted rather than fabricated. The verified "
             "pre-rendered plots saved in `assets/` are shown below."
         )
+        adapt_dark = False
+        if theme_mode == "dark":
+            adapt_dark = st.toggle(
+                "Adapt diagnostic plots for dark mode",
+                value=True,
+                key="eval_diag_adapt_dark",
+            )
+        frame_cls = "aq-diag-frame aq-diag-frame-dark" if adapt_dark else "aq-diag-frame"
         for fname, title, caption in _DIAGNOSTIC_IMAGES:
             fpath = ASSETS_DIR / fname
             if fpath.exists():
+                b64_img = _load_base64(str(fpath))
                 st.markdown(f"**{title}**")
-                st.image(str(fpath), caption=caption, width="stretch")
-                st.markdown('<div style="height: 8px;"></div>', unsafe_allow_html=True)
+                st.markdown(
+                    f'<div class="{frame_cls}">'
+                    f'<img src="data:image/png;base64,{b64_img}" alt="{title}" style="width:100%;height:auto;display:block;">'
+                    f"</div>",
+                    unsafe_allow_html=True,
+                )
+                st.caption(caption)
             else:
                 st.caption(f"Image unavailable: `assets/{fname}`")
 

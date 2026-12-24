@@ -11,7 +11,15 @@ MODELS_DIR = BASE_DIR / "models"
 DATA_DIR = BASE_DIR / "data"
 ASSETS_DIR = BASE_DIR / "assets"
 
-POLLUTANT_COLS = ["PM2.5", "PM10", "NO2", "SO2", "CO", "O3", "NH3"]
+POLLUTANT_COLS = [
+    "PM2.5_24h",
+    "PM10_24h",
+    "NO2_24h",
+    "SO2_24h",
+    "NH3_24h",
+    "CO_8h",
+    "Ozone_8h",
+]
 
 CPCB_CATEGORIES = [
     {

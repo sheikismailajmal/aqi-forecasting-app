@@ -1,6 +1,11 @@
 venv/
+.venv/
 __pycache__/
 *.pyc
+*.py[cod]
+*.pyo
+.pytest_cache/
+.ipynb_checkpoints/
 .DS_Store
 .env
 

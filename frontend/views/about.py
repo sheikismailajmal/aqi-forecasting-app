@@ -266,7 +266,7 @@ def render(theme_mode: str = "dark") -> None:
         st.markdown('<p class="aq-section-title">Project Team</p>', unsafe_allow_html=True)
         team_items = "".join(
             f'<div class="aq-team-row">'
-            f'<p style="font-family:Manrope,sans-serif;font-size:14.5px;font-weight:500;color:var(--aq-text);margin:0;line-height:1.4;">{html.escape(name)}</p>'
+            f'<p style="font-family:\'IBM Plex Sans\',-apple-system,BlinkMacSystemFont,\'Segoe UI\',sans-serif;font-size:14.5px;font-weight:500;color:var(--aq-text);margin:0;line-height:1.4;">{html.escape(name)}</p>'
             f"</div>"
             for name in PROJECT_TEAM
         )

@@ -1,5 +1,15 @@
-Bundled Web Fonts (SIL Open Font License 1.1)
----------------------------------------------
+Active Bundled Web Fonts (SIL Open Font License 1.1)
+----------------------------------------------------
+- ibm-plex-sans-{400,500,600}.woff2 : IBM Plex Sans (Regular, Medium, Semibold) by IBM
+  License: SIL Open Font License 1.1 (https://openfontlicense.org)
+  Source: Google Fonts / IBM Plex (https://github.com/IBM/plex)
+
+- ibm-plex-mono-{400,500}.woff2     : IBM Plex Mono (Regular, Medium) by IBM
+  License: SIL Open Font License 1.1 (https://openfontlicense.org)
+  Source: Google Fonts / IBM Plex (https://github.com/IBM/plex)
+
+Legacy Unused Font Files (kept for archive; not loaded in CSS)
+--------------------------------------------------------------
 - manrope-latin.woff2 : Manrope (variable weight 400-800) by Mikhail Sharanda
   License: SIL Open Font License 1.1 (https://openfontlicense.org)
   Source: Google Fonts (https://fonts.google.com/specimen/Manrope)

@@ -79,7 +79,7 @@ def render(theme_mode: str = "dark") -> None:
         with title_col:
             st.markdown(
                 '<p class="aq-section-title">Monitoring network</p>'
-                '<p class="aq-section-sub" style="margin-bottom:8px;">10 CPCB monitoring stations</p>',
+                '<p class="aq-section-sub" style="margin-bottom:8px;">10 monitoring stations</p>',
                 unsafe_allow_html=True,
             )
         with toggle_col:

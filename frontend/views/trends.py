@@ -68,7 +68,7 @@ def render(theme_mode: str = "dark") -> None:
 
     render_page_header(
         title="Historical Trends",
-        description="Explore recorded daily CPCB AQI patterns, seasonal profiles, and station coverage.",
+        description="Explore recorded daily AQI patterns, seasonal profiles, and station coverage.",
     )
 
     # Sync canonical station key safely (preserve Overview/Forecast selection if modeled)

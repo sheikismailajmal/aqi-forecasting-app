@@ -9,6 +9,8 @@ from typing import Sequence
 import streamlit as st
 
 from frontend.config import (
+    APP_SHORT_TITLE,
+    APP_SUBTITLE,
     CPCB_SCALE,
     EDUCATIONAL_DISCLAIMER,
     HERO_IMAGE_PATH,
@@ -54,16 +56,16 @@ def _font_face_css() -> str:
     return "\n".join(rules)
 
 
-def _hero_background_css(scrim: str) -> str:
-    """Return subtle atmospheric backdrop declaration using local JPG + scrim."""
+def _hero_image_css() -> str:
+    """Return local atmospheric backdrop image CSS (without scrim)."""
     if HERO_IMAGE_PATH.exists():
         b64 = _load_base64(str(HERO_IMAGE_PATH))
         return (
-            f"background-image: {scrim}, url('data:image/jpeg;base64,{b64}');"
+            f"background-image: url('data:image/jpeg;base64,{b64}');"
             " background-size: cover;"
             " background-position: center 65%;"
         )
-    return f"background: {scrim};"
+    return "background: transparent;"
 
 
 def inject_global_styles(theme_mode: str = "dark") -> None:
@@ -282,7 +284,7 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
         [data-testid="stMultiSelect"] div[data-baseweb="select"] > div {{
             background-color: var(--aq-surface) !important;
             border: 1px solid var(--aq-border) !important;
-            border-radius: 10px !important;
+            border-radius: 8px !important;
             color: var(--aq-text) !important;
             min-height: 40px !important;
         }}
@@ -307,7 +309,7 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
         [data-testid="stDateInput"] div[data-baseweb="input"] {{
             background-color: var(--aq-surface) !important;
             border: 1px solid var(--aq-border) !important;
-            border-radius: 10px !important;
+            border-radius: 8px !important;
             min-height: 40px !important;
         }}
         [data-testid="stDateInput"] input {{
@@ -367,7 +369,7 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
         [data-testid="stExpander"] details {{
             background-color: var(--aq-surface) !important;
             border: 1px solid var(--aq-border-subtle) !important;
-            border-radius: 12px !important;
+            border-radius: 8px !important;
         }}
         [data-testid="stExpander"] summary {{
             color: var(--aq-text) !important;
@@ -386,7 +388,7 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
         [data-testid="stDownloadButton"] button {{
             background-color: var(--aq-surface) !important;
             border: 1px solid var(--aq-border) !important;
-            border-radius: 10px !important;
+            border-radius: 8px !important;
             color: var(--aq-text) !important;
             font-size: 13.5px !important;
             font-weight: 500 !important;
@@ -402,7 +404,7 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
 
         /* Alerts (theme-safe contrast in both Dark & Light) */
         [data-testid="stAlert"] [data-baseweb="notification"] {{
-            border-radius: 10px !important;
+            border-radius: 8px !important;
             font-size: 13.5px !important;
         }}
         [data-testid="stAlertContentInfo"] p,
@@ -422,7 +424,7 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
         [data-testid="stVerticalBlockBorderWrapper"] {{
             background-color: var(--aq-surface) !important;
             border: 1px solid var(--aq-border-subtle) !important;
-            border-radius: 16px !important;
+            border-radius: 10px !important;
             box-shadow: none !important;
         }}
 
@@ -434,7 +436,7 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
         }}
         .aq-page-title {{
             font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
-            font-size: 28px;
+            font-size: 32px;
             font-weight: 600;
             color: var(--aq-text);
             letter-spacing: -0.025em;
@@ -455,10 +457,10 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
         }}
         .aq-section-title {{
             font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
-            font-size: 16px;
-            font-weight: 600;
+            font-size: 18px;
+            font-weight: 500;
             color: var(--aq-text);
-            letter-spacing: -0.01em;
+            letter-spacing: -0.015em;
             margin: 0 0 4px 0;
         }}
         .aq-section-sub {{
@@ -474,7 +476,7 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
         .aq-card {{
             background-color: var(--aq-surface);
             border: 1px solid var(--aq-border-subtle);
-            border-radius: 16px;
+            border-radius: 10px;
             padding: 24px;
             margin-bottom: 16px;
         }}
@@ -511,7 +513,7 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
         .aq-stat-card {{
             background-color: var(--aq-surface);
             border: 1px solid var(--aq-border-subtle);
-            border-radius: 14px;
+            border-radius: 8px;
             padding: 16px 18px;
             margin-bottom: 16px;
         }}
@@ -527,9 +529,9 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
             letter-spacing: 0.02em;
         }}
         .aq-stat-value {{
-            font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+            font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
             font-size: 28px;
-            font-weight: 600;
+            font-weight: 500;
             line-height: 1.1;
             color: var(--aq-text);
             margin: 0;
@@ -594,7 +596,7 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
         .aq-status-banner {{
             background-color: var(--aq-surface-alt);
             border: 1px solid var(--aq-border-subtle);
-            border-radius: 10px;
+            border-radius: 8px;
             padding: 12px 16px;
             margin-bottom: 18px;
         }}
@@ -626,7 +628,7 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
         .aq-table-wrap {{
             background-color: var(--aq-surface);
             border: 1px solid var(--aq-border-subtle);
-            border-radius: 14px;
+            border-radius: 8px;
             padding: 4px 16px 12px 16px;
             margin-bottom: 16px;
             overflow-x: auto;
@@ -685,11 +687,35 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
            Dominant Atmospheric Hero (Overview Page)
            ----------------------------------------------------------- */
         .aq-hero {{
-            {_hero_background_css(t["hero_scrim"])}
-            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+            background-color: var(--aq-surface);
+            border: 1px solid var(--aq-border-subtle);
+            border-radius: 10px;
             padding: 36px 40px 28px 40px;
             margin: 20px 0 32px 0;
             color: {t["hero_text"]};
+        }}
+        .aq-hero::before {{
+            content: "";
+            position: absolute;
+            inset: 0;
+            {_hero_image_css()}
+            filter: saturate(0.12) contrast(0.96);
+            pointer-events: none;
+            z-index: 0;
+        }}
+        .aq-hero::after {{
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: {t["hero_scrim"]};
+            pointer-events: none;
+            z-index: 0;
+        }}
+        .aq-hero > * {{
+            position: relative;
+            z-index: 1;
         }}
         .aq-hero-top {{
             display: flex;
@@ -832,7 +858,7 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
             min-width: 115px;
             background-color: var(--aq-surface-alt);
             border: 1px solid var(--aq-border);
-            border-radius: 10px;
+            border-radius: 8px;
             padding: 10px 12px;
             text-align: center;
         }}
@@ -899,7 +925,7 @@ def inject_global_styles(theme_mode: str = "dark") -> None:
                 padding: 16px 18px 36px 18px !important;
             }}
             .aq-page-title {{
-                font-size: 24px;
+                font-size: 26px;
             }}
             .aq-hero {{
                 padding: 24px 22px 20px 22px;
@@ -1101,7 +1127,7 @@ def render_hero_section(snapshot: dict) -> None:
     alert_active = bool(snapshot["high_pollution_alert"])
 
     alert_html = (
-        '<span style="color:#FCA5A5;font-weight:600;"> &middot; High-pollution alert</span>'
+        '<span style="color:var(--aq-danger-text);font-weight:600;"> &middot; High-pollution alert</span>'
         if alert_active
         else ""
     )
@@ -1233,7 +1259,8 @@ def render_map_legend_caption(attribution: str) -> None:
 def render_footer() -> None:
     """Render a whisper-quiet informational footer."""
     st.markdown(
-        f'<div class="aq-footer">{html.escape(HISTORICAL_DISCLAIMER)} &middot; '
+        f'<div class="aq-footer"><strong style="letter-spacing:0.12em;font-weight:500;">{html.escape(APP_SHORT_TITLE)}</strong>'
+        f' &mdash; {html.escape(APP_SUBTITLE)} &middot; {html.escape(HISTORICAL_DISCLAIMER)} &middot; '
         f"{html.escape(EDUCATIONAL_DISCLAIMER)}</div>",
         unsafe_allow_html=True,
     )

@@ -65,7 +65,7 @@ def build_monitoring_map(
         lambda p: PRECISION_LABELS.get(p, "Unverified")
     )
 
-    stroke_rgb = [248, 250, 252] if theme_mode == "dark" else [20, 45, 64]
+    stroke_rgb = hex_to_rgb(t["text"])
     accent_rgb = hex_to_rgb(t["accent"])
 
     plot_df["fill_color"] = plot_df[color_col].map(lambda c: hex_to_rgb(c) + [235])
@@ -115,14 +115,14 @@ def build_monitoring_map(
         highlight_color=accent_rgb + [120],
     )
 
-    tooltip_bg = "#152232" if theme_mode == "dark" else "#FFFFFF"
-    tooltip_fg = "#F1F5F9" if theme_mode == "dark" else "#142D40"
-    tooltip_sub = "#94A3B8" if theme_mode == "dark" else "#64748B"
-    tooltip_border = "#293B4E" if theme_mode == "dark" else "#DCE6ED"
+    tooltip_bg = t["chart_tooltip_bg"]
+    tooltip_fg = t["chart_tooltip_text"]
+    tooltip_sub = t["text_secondary"]
+    tooltip_border = t["chart_tooltip_border"]
 
     tooltip = {
         "html": (
-            f"<div style='font-family:Inter,sans-serif;padding:2px 0;'>"
+            f"<div style='font-family:IBM Plex Sans,-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;padding:2px 0;'>"
             f"<div style='font-weight:600;font-size:13px;color:{tooltip_fg};margin-bottom:3px;'>"
             "{station_name}</div>"
             f"<div style='font-size:11.5px;color:{tooltip_sub};margin-bottom:6px;'>"
@@ -139,9 +139,9 @@ def build_monitoring_map(
             "backgroundColor": tooltip_bg,
             "color": tooltip_fg,
             "border": f"1px solid {tooltip_border}",
-            "borderRadius": "10px",
+            "borderRadius": "8px",
             "padding": "10px 12px",
-            "boxShadow": "0 8px 20px rgba(0,0,0,0.18)",
+            "boxShadow": "0 4px 12px rgba(0,0,0,0.12)",
         },
     }
 

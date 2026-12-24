@@ -107,7 +107,7 @@ def _render_forecast_comparison(snapshot: dict) -> None:
             <div class="aq-card" style="padding:28px 32px;margin-bottom:24px;">
                 <div class="aq-card-header-row">
                     <div>
-                        <p style="font-family:Manrope,sans-serif;font-size:20px;font-weight:600;color:var(--aq-text);margin:0;">
+                        <p style="font-family:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:20px;font-weight:600;color:var(--aq-text);margin:0;">
                             {html.escape(str(snapshot["station_name"]))}, {html.escape(str(snapshot["city"]))}
                         </p>
                         <p class="aq-disclaimer-quiet" style="margin-top:4px;font-variant-numeric:tabular-nums;">
@@ -121,7 +121,7 @@ def _render_forecast_comparison(snapshot: dict) -> None:
                         <p class="aq-stat-label" style="text-transform:uppercase;letter-spacing:0.05em;">
                             Recorded &middot; {html.escape(str(snapshot["latest_date"]))}
                         </p>
-                        <p style="font-family:Manrope,sans-serif;font-size:52px;font-weight:600;line-height:1;color:var(--aq-text);margin:0;font-variant-numeric:tabular-nums;">
+                        <p style="font-family:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:56px;font-weight:500;line-height:1;color:var(--aq-text);margin:0;font-variant-numeric:tabular-nums;">
                             {latest_aqi:.1f}
                         </p>
                         <p style="font-size:13px;color:var(--aq-text-2);margin:8px 0 0 0;">
@@ -133,7 +133,7 @@ def _render_forecast_comparison(snapshot: dict) -> None:
                         <p class="aq-stat-label" style="text-transform:uppercase;letter-spacing:0.05em;">
                             Next-day forecast &middot; {html.escape(str(snapshot["forecast_date"]))}
                         </p>
-                        <p style="font-family:Manrope,sans-serif;font-size:52px;font-weight:600;line-height:1;color:var(--aq-text);margin:0;font-variant-numeric:tabular-nums;">
+                        <p style="font-family:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:56px;font-weight:500;line-height:1;color:var(--aq-text);margin:0;font-variant-numeric:tabular-nums;">
                             {predicted_aqi:.1f}
                         </p>
                         <p style="font-size:13px;color:var(--aq-text-2);margin:8px 0 0 0;">
@@ -145,7 +145,7 @@ def _render_forecast_comparison(snapshot: dict) -> None:
                         <p class="aq-stat-label" style="text-transform:uppercase;letter-spacing:0.05em;">
                             Predicted change (delta)
                         </p>
-                        <p style="font-family:Manrope,sans-serif;font-size:36px;font-weight:600;line-height:1.1;color:var(--aq-text);margin:0;font-variant-numeric:tabular-nums;">
+                        <p style="font-family:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:36px;font-weight:500;line-height:1.1;color:var(--aq-text);margin:0;font-variant-numeric:tabular-nums;">
                             {delta_sign}{delta:.1f}
                         </p>
                         <p style="font-size:13px;color:var(--aq-text-2);margin:8px 0 0 0;">
@@ -255,7 +255,7 @@ def render(theme_mode: str = "dark") -> None:
     with head_col:
         render_page_header(
             title="Forecast",
-            description="Next-day AQI prediction from the station's latest recorded CPCB snapshot.",
+            description="Next-day AQI prediction from the station's latest recorded snapshot.",
         )
     with sel_col:
         selected_station = st.selectbox(

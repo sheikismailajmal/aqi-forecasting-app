@@ -12,14 +12,6 @@ from frontend.data_loader import (
     get_aqi_category_info,
 )
 
-# Verified official reference links (no fabricated URLs)
-CPCB_PORTAL_URL = (
-    "https://airquality.cpcb.gov.in/ccr/#/caaqm-dashboard-all/caaqm-landing/caaqm-data-repository"
-)
-WHO_AIR_QUALITY_URL = (
-    "https://www.who.int/news-room/fact-sheets/detail/ambient-(outdoor)-air-quality-and-health"
-)
-
 # Display ranges aligned with backend max_aqi thresholds (<= 50, <= 100, <= 200, ...)
 _CATEGORY_RANGES = ["0–50", "> 50–100", "> 100–200", "> 200–300", "> 300–400", "> 400–500"]
 
@@ -75,7 +67,7 @@ def _render_primary_health_outlook(snapshot: dict, newest_date: str) -> None:
             f"""
             <div class="aq-card" style="padding:24px 28px;margin-bottom:20px;">
                 <div class="aq-card-header-row" style="margin-bottom:16px;">
-                    <p style="font-family:Manrope,sans-serif;font-size:20px;font-weight:600;color:var(--aq-text);margin:0;">
+                    <p style="font-family:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:20px;font-weight:600;color:var(--aq-text);margin:0;">
                         {html.escape(str(snapshot["station_name"]))}, {html.escape(str(snapshot["city"]))}
                     </p>
                     <p class="aq-disclaimer-quiet" style="margin:0;">Single monitoring station &middot; Not city-wide</p>
@@ -86,7 +78,7 @@ def _render_primary_health_outlook(snapshot: dict, newest_date: str) -> None:
                         <p class="aq-stat-label" style="text-transform:uppercase;letter-spacing:0.05em;">
                             Recorded &middot; {html.escape(latest_date)}
                         </p>
-                        <p style="font-family:Manrope,sans-serif;font-size:38px;font-weight:600;line-height:1.05;color:var(--aq-text);margin:0;font-variant-numeric:tabular-nums;">
+                        <p style="font-family:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:38px;font-weight:500;line-height:1.05;color:var(--aq-text);margin:0;font-variant-numeric:tabular-nums;">
                             {latest_aqi:.1f}
                         </p>
                         <p style="font-size:13px;color:var(--aq-text-2);margin:6px 0 0 0;">
@@ -98,7 +90,7 @@ def _render_primary_health_outlook(snapshot: dict, newest_date: str) -> None:
                         <p class="aq-stat-label" style="text-transform:uppercase;letter-spacing:0.05em;">
                             Next-day forecast &middot; {html.escape(forecast_date)}
                         </p>
-                        <p style="font-family:Manrope,sans-serif;font-size:38px;font-weight:600;line-height:1.05;color:var(--aq-text);margin:0;font-variant-numeric:tabular-nums;">
+                        <p style="font-family:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:38px;font-weight:500;line-height:1.05;color:var(--aq-text);margin:0;font-variant-numeric:tabular-nums;">
                             {predicted_aqi:.1f}
                         </p>
                         <p style="font-size:13px;color:var(--aq-text-2);margin:6px 0 0 0;">
@@ -148,11 +140,7 @@ def _render_precautions(snapshot: dict) -> None:
                     <li><strong>Official verification:</strong> Always check current real-time bulletins before making real-world health or travel decisions.</li>
                 </ul>
                 <p style="font-size:12px;color:var(--aq-muted);margin:12px 0 0 0;">
-                    Sources:
-                    <a href="{CPCB_PORTAL_URL}" target="_blank" style="color:var(--aq-accent);">CPCB National Air Quality Repository</a>
-                    &middot;
-                    <a href="{WHO_AIR_QUALITY_URL}" target="_blank" style="color:var(--aq-accent);">WHO Ambient Air Quality &amp; Health Fact Sheet</a>.
-                    General educational guidance only — not personalized medical diagnosis or treatment advice.
+                    General educational guidance only &mdash; not personalized medical diagnosis or treatment advice.
                 </p>
             </div>
             """

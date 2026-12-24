@@ -21,7 +21,7 @@ def apply_base_chart_layout(
         autosize=True,
         title={
             "text": title,
-            "font": {"color": t["text"], "size": 15, "family": "Manrope, sans-serif"},
+            "font": {"color": t["text"], "size": 15, "family": "IBM Plex Sans, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"},
             "x": 0.0,
             "xanchor": "left",
         }
@@ -140,7 +140,7 @@ def build_forecast_context_figure(
     # Visually distinct next-day forecast marker
     delta = float(snapshot["predicted_delta"])
     delta_sign = "+" if delta > 0 else ""
-    stroke_color = "#F8FAFC" if theme_mode == "dark" else "#142D40"
+    stroke_color = t["text"]
     fig.add_trace(
         go.Scatter(
             x=[forecast_date],
@@ -242,7 +242,7 @@ def build_historical_trend_figure(
                     mode="lines",
                     name="7-day calendar avg (min 5 days)",
                     connectgaps=False,
-                    line={"color": "#F59E0B", "width": 2.1},
+                    line={"color": "#C79248" if theme_mode == "dark" else "#9E6A21", "width": 2.1},
                     hovertemplate="<b>%{x|%Y-%m-%d}</b><br>7-day avg: <b>%{y:.1f}</b><extra></extra>",
                 )
             )
@@ -324,7 +324,7 @@ def build_station_comparison_figure(
     height: int = 320,
 ) -> go.Figure:
     """Build a readable multi-station comparison line chart (caller limits selection count)."""
-    palette = ["#5EEAD4", "#F59E0B", "#60A5FA", "#F472B6"] if theme_mode == "dark" else ["#087F75", "#D97706", "#2563EB", "#DB2777"]
+    palette = ["#9BB1C1", "#C4A484", "#8EA89B", "#B0A1B5"] if theme_mode == "dark" else ["#526D80", "#9A6B4A", "#567567", "#7A6382"]
     t = get_theme_tokens(theme_mode)
     start_ts = pd.Timestamp(start_date).normalize()
     end_ts = pd.Timestamp(end_date).normalize()
@@ -508,9 +508,9 @@ def build_correlation_heatmap(
         hover_vals.append(row_h)
 
     colorscale = (
-        [[0.0, "#3B82F6"], [0.5, "#1E293B"], [1.0, "#14B8A6"]]
+        [[0.0, "#9E6D61"], [0.5, "#222528"], [1.0, "#8DA8BA"]]
         if theme_mode == "dark"
-        else [[0.0, "#2563EB"], [0.5, "#F8FAFC"], [1.0, "#0D9488"]]
+        else [[0.0, "#A06253"], [0.5, "#F3F3F0"], [1.0, "#526D80"]]
     )
 
     fig = go.Figure(

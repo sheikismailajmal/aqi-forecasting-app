@@ -291,7 +291,7 @@ def render(theme_mode: str = "dark") -> None:
     def _sync_from_health() -> None:
         st.session_state["selected_station"] = st.session_state["health_station_select"]
 
-    head_col, sel_col = st.columns([2.2, 1.0], vertical_alignment="bottom")
+    head_col, sel_col = st.columns([2.2, 1.0], vertical_alignment="center")
     with head_col:
         render_page_header(
             title="Health Advisories",
@@ -306,7 +306,6 @@ def render(theme_mode: str = "dark") -> None:
             key="health_station_select",
             on_change=_sync_from_health,
         )
-        st.markdown('<div style="height: 16px;"></div>', unsafe_allow_html=True)
 
     snapshot = snapshots[snapshots["station_id"] == selected_station].iloc[0].to_dict()
 

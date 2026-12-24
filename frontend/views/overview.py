@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import html
+import pandas as pd
 import streamlit as st
 
 from frontend.components import (
@@ -9,6 +11,7 @@ from frontend.components import (
     render_hero_section,
     render_map_legend_caption,
     render_page_header,
+    render_themed_table,
 )
 from frontend.config import BASEMAP_ATTRIBUTION
 from frontend.data_loader import get_all_station_snapshots
@@ -52,7 +55,7 @@ def render(theme_mode: str = "dark") -> None:
         st.session_state["selected_station"] = st.session_state["overview_station_select"]
 
     # Single calm header row with inline station selector
-    head_col, sel_col = st.columns([2.2, 1.0], vertical_alignment="bottom")
+    head_col, sel_col = st.columns([2.2, 1.0], vertical_alignment="center")
     with head_col:
         render_page_header(title="Overview")
     with sel_col:
@@ -64,7 +67,6 @@ def render(theme_mode: str = "dark") -> None:
             key="overview_station_select",
             on_change=_sync_from_overview,
         )
-        st.markdown('<div style="height: 16px;"></div>', unsafe_allow_html=True)
 
     current_row = snapshots[snapshots["station_id"] == selected_station].iloc[0].to_dict()
 
@@ -136,3 +138,48 @@ def render(theme_mode: str = "dark") -> None:
 
     with health_col:
         render_health_outlook(current_row, newest_dataset_date=newest_date)
+
+    # Compact all-station snapshot leaderboard (sorted highest forecast AQI first)
+    st.markdown(
+        '<p class="aq-section-title" style="margin-top:28px;">All stations at a glance</p>'
+        '<p class="aq-section-sub" style="margin-bottom:10px;">'
+        "Latest recorded and next-day forecast snapshots across all 10 modeled stations.</p>",
+        unsafe_allow_html=True,
+    )
+    newest_ts = pd.Timestamp(newest_date)
+    ranked = snapshots.sort_values("predicted_aqi", ascending=False).reset_index(drop=True)
+    active_idx = None
+    strip_rows = []
+    for idx, r in ranked.iterrows():
+        if r["station_id"] == selected_station:
+            active_idx = idx
+        d = float(r["predicted_delta"])
+        if abs(d) < 0.05:
+            d = 0.0
+        sign = "+" if d > 0 else ""
+        glyph = "&uarr;" if d > 0.05 else ("&darr;" if d < -0.05 else "&rarr;")
+        age_days = (newest_ts - pd.Timestamp(r["latest_date"])).days
+        badges = []
+        if bool(r["high_pollution_alert"]):
+            badges.append('<span class="aq-badge-alert">Alert &gt; 200</span>')
+        if age_days > 30:
+            lbl_dt = pd.Timestamp(r["latest_date"]).strftime("%b %Y")
+            badges.append(f'<span class="aq-badge-muted">Lagging &middot; {html.escape(lbl_dt)}</span>')
+        status_html = " ".join(badges) if badges else '<span style="color:var(--aq-muted);font-size:12px;">Normal</span>'
+        strip_rows.append(
+            [
+                f"{r['station_name']}, {r['city']}",
+                f"{float(r['latest_aqi']):.1f}",
+                f"{float(r['predicted_aqi']):.1f}",
+                f"{glyph} {sign}{d:.1f}",
+                status_html,
+                str(r["latest_date"]),
+            ]
+        )
+    render_themed_table(
+        headers=["Station", "Recorded", "Forecast", "Change", "Status", "Latest Date"],
+        rows=strip_rows,
+        align=["left", "right", "right", "right", "left", "left"],
+        highlight_row_index=active_idx,
+        raw_html_cols={3, 4},
+    )

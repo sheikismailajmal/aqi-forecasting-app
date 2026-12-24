@@ -6,6 +6,7 @@ import pandas as pd
 import streamlit as st
 
 from frontend.charts import (
+    PLOTLY_CHART_CONFIG,
     build_category_distribution_figure,
     build_historical_trend_figure,
     build_seasonal_pattern_figure,
@@ -27,9 +28,9 @@ from frontend.data_loader import (
 )
 
 _PRESETS: dict[str, int | None] = {
-    "30 days": 30,
-    "90 days": 90,
-    "1 year": 365,
+    "30d": 30,
+    "90d": 90,
+    "1y": 365,
     "All": None,
 }
 _MAX_COMPARE_STATIONS = 4
@@ -88,8 +89,8 @@ def render(theme_mode: str = "dark") -> None:
             st.session_state["selected_station"] = chosen
             st.session_state["_trends_last_shared"] = chosen
 
-    # Compact filter area
-    f1, f2, f3 = st.columns([1.6, 1.1, 0.9], vertical_alignment="bottom")
+    # Single-row primary toolbar (secondary date/rolling controls inside popover)
+    f1, f2, f3, f4 = st.columns([1.45, 1.15, 0.95, 0.6], vertical_alignment="bottom")
     with f1:
         selected_station = st.selectbox(
             "Monitoring station",
@@ -102,7 +103,7 @@ def render(theme_mode: str = "dark") -> None:
         preset_label = st.segmented_control(
             "Quick range",
             options=list(_PRESETS.keys()),
-            default="1 year",
+            default="1y",
             key="trends_preset",
             width="stretch",
         )
@@ -115,7 +116,7 @@ def render(theme_mode: str = "dark") -> None:
             width="stretch",
         )
     active_agg = aggregation or "Daily"
-    active_preset = preset_label or "1 year"
+    active_preset = preset_label or "1y"
 
     min_valid, max_valid = get_station_valid_date_bounds(hist_df, selected_station)
     if min_valid is None or max_valid is None:
@@ -129,35 +130,42 @@ def render(theme_mode: str = "dark") -> None:
     else:
         preset_start = max(min_valid, (pd.Timestamp(max_valid) - pd.Timedelta(days=preset_days - 1)).date())
 
-    # Reset manual date inputs only when station or preset changes
+    # Reset manual date inputs when station/preset changes OR widget keys were cleared on page navigation
     sig = f"{selected_station}|{active_preset}"
-    if st.session_state.get("_trends_date_sig") != sig:
+    if (
+        st.session_state.get("_trends_date_sig") != sig
+        or "trends_start_date" not in st.session_state
+        or "trends_end_date" not in st.session_state
+    ):
         st.session_state["trends_start_date"] = preset_start
         st.session_state["trends_end_date"] = max_valid
         st.session_state["_trends_date_sig"] = sig
 
-    d1, d2, d3 = st.columns([1.0, 1.0, 1.2], vertical_alignment="bottom")
-    with d1:
-        start_date = st.date_input(
-            "Start date",
-            min_value=min_valid,
-            max_value=max_valid,
-            key="trends_start_date",
-        )
-    with d2:
-        end_date = st.date_input(
-            "End date",
-            min_value=min_valid,
-            max_value=max_valid,
-            key="trends_end_date",
-        )
-    with d3:
-        show_rolling = st.toggle(
-            "Show 7-day calendar average",
-            value=True,
-            disabled=(active_agg == "Monthly"),
-            key="trends_show_rolling",
-        )
+    with f4:
+        with st.popover("Filters", width="stretch"):
+            start_date = st.date_input(
+                "Start date",
+                min_value=min_valid,
+                max_value=max_valid,
+                key="trends_start_date",
+            )
+            end_date = st.date_input(
+                "End date",
+                min_value=min_valid,
+                max_value=max_valid,
+                key="trends_end_date",
+            )
+            show_rolling = st.toggle(
+                "Show 7-day calendar average",
+                value=True,
+                disabled=(active_agg == "Monthly"),
+                key="trends_show_rolling",
+            )
+
+    st.markdown(
+        f'<p class="aq-popover-hint">Showing {start_date} &rarr; {end_date} ({active_preset})</p>',
+        unsafe_allow_html=True,
+    )
 
     if start_date > end_date:
         st.warning("Start date must be on or before end date. Adjust the date controls above.")
@@ -179,7 +187,7 @@ def render(theme_mode: str = "dark") -> None:
         render_stat_card(
             "Valid observations",
             f"{stats['valid_count']:,}",
-            sub=f"{stats['coverage_pct']:.1f}% of {stats['calendar_days']:,} calendar days",
+            sub=f"{stats['coverage_pct']:.1f}% of {stats['calendar_days']:,} days",
         )
 
     if stats["valid_count"] == 0:
@@ -196,7 +204,7 @@ def render(theme_mode: str = "dark") -> None:
         theme_mode=theme_mode,
         height=350,
     )
-    st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
+    st.plotly_chart(fig, width="stretch", config=PLOTLY_CHART_CONFIG)
 
     if active_agg == "Daily":
         missing = stats["calendar_days"] - stats["valid_count"]
@@ -224,7 +232,7 @@ def render(theme_mode: str = "dark") -> None:
         st.plotly_chart(
             build_seasonal_pattern_figure(seasonal_df, theme_mode=theme_mode, height=290),
             width="stretch",
-            config={"displayModeBar": False},
+            config=PLOTLY_CHART_CONFIG,
         )
         st.caption(
             "Average recorded AQI by calendar month across the selected period. "
@@ -236,7 +244,7 @@ def render(theme_mode: str = "dark") -> None:
         st.plotly_chart(
             build_category_distribution_figure(dist_df, theme_mode=theme_mode, height=290),
             width="stretch",
-            config={"displayModeBar": False},
+            config=PLOTLY_CHART_CONFIG,
         )
         st.caption(
             f"Percentages use valid recorded observations ({stats['valid_count']:,} days) as the denominator; "
@@ -287,7 +295,7 @@ def render(theme_mode: str = "dark") -> None:
                         height=310,
                     ),
                     width="stretch",
-                    config={"displayModeBar": False},
+                    config=PLOTLY_CHART_CONFIG,
                 )
             st.caption(
                 "Stations have different observation coverage over the same interval. "

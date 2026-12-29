@@ -25,17 +25,17 @@ BRAND_ICON_LIGHT = ASSETS_DIR / "brand_icon_light.svg"
 # ---------------------------------------------------------------------------
 # Application branding & required disclaimers
 # ---------------------------------------------------------------------------
-APP_TITLE = "STRATA — Air quality observatory"
+APP_TITLE = "STRATA: Air Quality Observatory"
 APP_SHORT_TITLE = "STRATA"
-APP_SUBTITLE = "Air quality observatory"
+APP_SUBTITLE = "Air Quality Observatory"
 APP_ICON = ":material/air:"
 
 HISTORICAL_DISCLAIMER = (
-    "Historical CPCB dataset-based forecasting — not live air quality monitoring."
+    "Historical CPCB dataset-based forecasting — not live air quality monitoring"
 )
 EDUCATIONAL_DISCLAIMER = (
     "For academic and informational purposes only. Consult official CPCB bulletins "
-    "and healthcare professionals for medical or emergency decisions."
+    "and healthcare professionals for medical or emergency decisions"
 )
 
 # ---------------------------------------------------------------------------
